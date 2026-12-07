@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: mwoi-two-models
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: CLOVA_STUDIO_API_KEY
+        sync: false
+      - key: CLOVA_STUDIO_MODEL
+        value: HCX-005

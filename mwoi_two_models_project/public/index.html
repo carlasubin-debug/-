@@ -1,0 +1,2282 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f2f4f6">
+<title>뭐라는 거야?</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%233182f6'/%3E%3Cpath d='M16 6l2.2 6.8L25 15l-6.8 2.2L16 24l-2.2-6.8L7 15l6.8-2.2z' fill='white'/%3E%3C/svg%3E">
+<script>
+/* 첫 화면이 깜빡이지 않도록 저장된 화면 모드를 먼저 적용 */
+try{var s=JSON.parse(localStorage.getItem('mwoi_settings_v1')||'{}'),t=s.theme||'system';
+if(t==='system')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+document.documentElement.dataset.theme=t;}catch(e){}
+</script>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
+<style>
+/* ==========================================================
+   뭐라는 거야? — UI (Toss-style)
+   색·반경·간격은 :root 토큰만 바꾸면 전체에 적용돼요.
+   다크 모드 색은 아래 [data-theme="dark"] 블록에 있어요.
+   ========================================================== */
+:root{
+  color-scheme:light;
+  /* color */
+  --bg:#f2f4f6;
+  --card:#fff;
+  --ink:#191f28;
+  --ink2:#4e5968;
+  --ink3:#8b95a1;
+  --ink4:#b0b8c1;
+  --line:#e5e8eb;
+  --fill:#f2f4f6;
+  --blue:#3182f6;
+  --blue-d:#1b64da;
+  --blue-soft:#e8f3ff;
+  --red:#f04452;
+  --red-d:#d22030;
+  --red-soft:#ffeeee;
+  --ghost:#e5e8eb;
+  --seg-on:#fff;
+  --tabbar-bg:rgba(255,255,255,.93);
+  --stage-a:#d9e9ff;
+  --stage-b:#eef5ff;
+  --stage-c:#fff;
+  --t-green-bg:#e5f8ef;--t-green:#03b26c;
+  --t-orange-bg:#fff3e0;--t-orange:#f59300;
+
+  /* shape */
+  --r-s:12px;
+  --r-m:16px;
+  --r-l:24px;
+
+  /* layout */
+  --col:520px;
+  --pad:20px;
+  --tab-h:62px;
+  --side-w:0px;
+  --safe-b:env(safe-area-inset-bottom,0px);
+  --safe-t:env(safe-area-inset-top,0px);
+  --fs:1; /* 글자 크기 설정 (앱 설정에서 변경) */
+
+  --font:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#17171c;
+  --card:#202027;
+  --ink:#f2f4f6;
+  --ink2:#c9cdd2;
+  --ink3:#8b95a1;
+  --ink4:#5d6672;
+  --line:#32323b;
+  --fill:#2a2a32;
+  --blue:#4593fc;
+  --blue-d:#2f7de0;
+  --blue-soft:#1c2c47;
+  --red:#f6606c;
+  --red-d:#e04555;
+  --red-soft:#3a2024;
+  --ghost:#34343d;
+  --seg-on:#46464f;
+  --tabbar-bg:rgba(32,32,39,.92);
+  --stage-a:#2a4570;
+  --stage-b:#202f4a;
+  --stage-c:#202027;
+  --t-green-bg:#14372b;--t-green:#2fd08f;
+  --t-orange-bg:#3b2d16;--t-orange:#ffb340;
+}
+
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:var(--font);letter-spacing:-.02em;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+button,input,textarea{font:inherit;letter-spacing:inherit;color:inherit}
+button{cursor:pointer;-webkit-appearance:none;appearance:none}
+svg{display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+h1,h2,h3,h4,p{margin:0}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+body.onboarding{overflow:hidden}
+body.onboarding #app{visibility:hidden;pointer-events:none}
+
+#app{min-height:100dvh;padding-bottom:calc(var(--tab-h) + var(--safe-b) + 36px)}
+.shell{width:min(100%,var(--col));margin:0 auto;padding:0 var(--pad)}
+
+/* ---------- header ---------- */
+.top{position:relative;display:flex;align-items:center;justify-content:space-between;height:calc(56px + var(--safe-t));padding-top:var(--safe-t)}
+body.is-sub .top{display:none}
+.brand{display:flex;align-items:center;width:132px;height:44px}
+.brand img{display:block;width:100%;height:100%;object-fit:contain;object-position:left center}
+.brand span{color:var(--blue)}
+.top-actions{display:flex;align-items:center;margin-right:-10px}
+.icon-btn{width:44px;height:44px;flex:none;display:grid;place-items:center;border:0;border-radius:50%;background:none;color:var(--ink);transition:background .12s,transform .12s}
+.icon-btn svg{width:24px;height:24px;stroke-width:1.9}
+.icon-btn:active{transform:scale(.92);background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.top-actions .icon-btn{display:none}
+body[data-screen="home"] #menuBtn,
+body[data-screen="interpret"] #interpretSettingsBtn{display:grid}
+
+/* 홈 메뉴 */
+.menu-pop{position:absolute;z-index:60;right:0;top:calc(100% - 6px);width:min(284px,calc(100vw - 40px));padding:8px;border-radius:20px;background:var(--card);box-shadow:0 8px 32px rgba(0,0,0,.18),0 0 0 1px var(--line);animation:pop .16s ease both;transform-origin:top right}
+.menu-head,.menu-item{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;text-align:left;border-radius:12px;transition:background .12s}
+.menu-head{padding:8px 10px 12px;margin-bottom:6px;border-radius:12px;box-shadow:0 1px 0 var(--fill)}
+.menu-head-text{flex:1;min-width:0}
+.menu-head-text b{display:block;font-size:16px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.menu-head-text small{display:block;margin-top:2px;font-size:12px;color:var(--ink3)}
+.menu-item{padding:12px 10px;font-size:15px;font-weight:600}
+.menu-item svg{width:20px;height:20px;color:var(--ink3);flex:none}
+.menu-item:active,.menu-head:active{background:var(--fill)}
+
+/* ---------- screens ---------- */
+.screen{display:none}
+.screen.active{display:block;animation:rise .28s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+#home.active{padding-bottom:120px}
+#interpret.active{padding-bottom:24px}
+
+.hero-title{font-size:28px;line-height:1.36;font-weight:700;letter-spacing:-.035em;padding-top:8px}
+.page-title{padding-top:8px}
+.page-title h1{font-size:28px;line-height:1.36;font-weight:700;letter-spacing:-.035em}
+.page-title p{margin-top:10px;font-size:15px;line-height:1.55;color:var(--ink3)}
+#interpret .page-title{padding-top:24px}
+
+.section-title{margin:32px 0 12px;font-size:19px;font-weight:700;letter-spacing:-.03em}
+.label{margin:24px 0 10px;font-size:14px;font-weight:600;color:var(--ink3)}
+.hint{margin:10px 4px 0;font-size:12px;line-height:1.55;color:var(--ink3)}
+.hint-top{margin:-4px 4px 14px}
+.status{min-height:0;margin:8px 4px 0;font-size:12px;color:var(--ink3)}
+.status:empty{display:none}
+.status.error{color:var(--red)}
+
+/* ---------- card / list ---------- */
+.card{background:var(--card);border-radius:var(--r-l);padding:20px}
+.card-title{font-size:17px;font-weight:700;margin-bottom:14px}
+.list{background:var(--card);border-radius:var(--r-l);padding:8px 0;overflow:hidden}
+.row{display:flex;align-items:center;gap:14px;width:100%;padding:13px 20px;border:0;background:none;text-align:left;transition:background .12s}
+.row:active{background:var(--fill)}
+.row-icon{width:42px;height:42px;flex:none;border-radius:14px;display:grid;place-items:center}
+.row-icon svg{width:21px;height:21px;stroke-width:2}
+.tone-blue{background:var(--blue-soft);color:var(--blue)}
+.tone-green{background:var(--t-green-bg);color:var(--t-green)}
+.tone-orange{background:var(--t-orange-bg);color:var(--t-orange)}
+.tone-gray{background:var(--fill);color:var(--ink2)}
+.row-text{flex:1;min-width:0}
+.row-text b{display:block;font-size:16px;font-weight:600}
+.row-text small{display:block;margin-top:2px;font-size:13px;font-weight:400;color:var(--ink3)}
+.row-chev{width:18px;height:18px;flex:none;color:var(--ink4)}
+.row-danger .row-text b{color:var(--red)}
+
+/* ---------- home: Lumi ---------- */
+.lumi{margin-top:20px;padding:8px;background:var(--card);border-radius:28px}
+.lumi-stage{height:clamp(280px,40dvh,360px);border-radius:22px;background:radial-gradient(circle at 50% 64%,var(--stage-a) 0,var(--stage-b) 40%,var(--stage-c) 74%);overflow:hidden}
+.lumi-stage model-viewer{display:block;width:100%;height:100%;--poster-color:transparent;outline:none}
+.lumi-say{margin:8px 4px 4px;padding:14px 16px;border-radius:18px;background:var(--fill);font-size:16px;line-height:1.5;font-weight:500;display:flex;flex-direction:column;gap:4px}
+.lumi-name{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:var(--blue)}
+.lumi-name i{font-style:normal;font-weight:500;color:var(--ink3)}
+
+.cta{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin-top:12px;padding:20px;border:0;border-radius:var(--r-l);background:var(--blue);color:#fff;text-align:left;transition:transform .12s,background .15s}
+.cta:active{transform:scale(.985);background:var(--blue-d)}
+.cta b{display:block;font-size:18px;font-weight:700;letter-spacing:-.03em}
+.cta .sub{display:block;margin-top:4px;font-size:14px;font-weight:500;color:#fffc}
+.cta-arrow{width:38px;height:38px;flex:none;border-radius:50%;background:#ffffff2e;display:grid;place-items:center}
+.cta-arrow svg{width:20px;height:20px;stroke-width:2.2}
+
+/* ---------- chat bubbles ---------- */
+.msg-log{display:flex;flex-direction:column;gap:8px;max-height:360px;overflow-y:auto;margin-bottom:14px;overscroll-behavior:contain;scroll-behavior:smooth}
+.msg-log:empty{display:none}
+.msg-log.flow{max-height:none;overflow:visible;margin:0}
+.msg-log.flow .msg{scroll-margin-bottom:170px}
+.msg-log.flow .msg.lumi{background:var(--card)}
+.msg{max-width:88%;padding:11px 14px;border-radius:18px;font-size:calc(15px * var(--fs));line-height:1.6;overflow-wrap:anywhere}
+.msg.user{align-self:flex-end;background:var(--blue);color:#fff;border-bottom-right-radius:6px;white-space:pre-wrap}
+.msg.lumi{align-self:flex-start;background:var(--fill);color:var(--ink);border-bottom-left-radius:6px}
+.msg.pending{padding:14px 16px}
+.msg-meta{display:block;margin-top:8px;font-size:12px;line-height:1.4;color:#ffffffb3}
+.dots{display:inline-flex;gap:4px;align-items:center;height:10px}
+.dots i{width:6px;height:6px;border-radius:50%;background:var(--ink4);animation:blink 1.1s infinite ease-in-out}
+.dots i:nth-child(2){animation-delay:.15s}
+.dots i:nth-child(3){animation-delay:.3s}
+@keyframes blink{0%,80%,100%{opacity:.35;transform:scale(.85)}40%{opacity:1;transform:scale(1)}}
+
+.composer{display:flex;align-items:flex-end;gap:8px;padding:6px 6px 6px 16px;border-radius:24px;background:var(--fill);transition:box-shadow .15s,background .15s}
+.composer:focus-within{box-shadow:0 0 0 2px var(--blue);background:var(--card)}
+.composer textarea{flex:1;min-width:0;max-height:140px;padding:9px 0;border:0;outline:0;resize:none;background:transparent;font-size:max(16px,calc(16px * var(--fs)));line-height:1.5}
+.composer textarea::placeholder{color:var(--ink4)}
+.send{width:38px;height:38px;flex:none;border:0;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;transition:transform .12s,background .15s}
+.send svg{width:20px;height:20px;stroke-width:2.4}
+.send:active{transform:scale(.92)}
+.send:disabled{background:var(--ink4);cursor:default}
+
+/* ---------- 하단 고정 채팅 바 (홈 / 해석 대화방) ---------- */
+.chat-dock{display:none;position:fixed;z-index:45;left:50%;transform:translateX(-50%);width:min(100%,var(--col));bottom:calc(var(--tab-h) + var(--safe-b));padding:26px var(--dock-pad,var(--pad)) 12px;background:linear-gradient(to top,var(--bg) 62%,transparent)}
+body[data-screen="home"]:not(.onboarding) #homeDock,
+body[data-screen="room"]:not(.onboarding) #roomDock{display:block}
+.chat-dock .composer{background:var(--card);box-shadow:0 2px 14px rgba(0,0,0,.08),0 0 0 1px var(--line)}
+.chat-dock .composer:focus-within{box-shadow:0 0 0 2px var(--blue)}
+.dock-inner .status{margin:0 4px 8px}
+.dock-inner .chip-row{--bleed:var(--dock-pad,var(--pad));margin-bottom:10px}
+/* 대화방에서는 하단 탭바를 숨기고 입력 바를 맨 아래에 */
+body[data-screen="room"] .tabbar{display:none}
+body[data-screen="room"] .chat-dock{bottom:var(--safe-b)}
+
+/* ---------- rich text (AI answer) ---------- */
+.rich{font-size:calc(16px * var(--fs));line-height:1.7;overflow-wrap:anywhere}
+.rich>*+*{margin-top:10px}
+.rich h4{font-size:1em;font-weight:700;margin-top:18px}
+.rich ul,.rich ol{padding-left:20px}
+.rich li+li{margin-top:4px}
+.rich strong{font-weight:700}
+.msg .rich{font-size:calc(15px * var(--fs));line-height:1.6}
+.msg .rich>*+*{margin-top:8px}
+
+/* ---------- 새 해석 ---------- */
+.seg-tabs{display:flex;gap:4px;max-width:420px;margin-top:4px;padding:4px;border-radius:14px;background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.seg-tab{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;height:40px;border:0;border-radius:11px;background:none;font-size:15px;font-weight:600;color:var(--ink3);transition:background .15s,color .15s}
+.seg-tab.active{background:var(--seg-on);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.seg-tab i{font-style:normal;font-size:12px;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--blue);color:#fff}
+
+.banner{margin-top:16px;padding:12px 14px;border-radius:var(--r-s);background:var(--blue-soft);color:var(--blue-d);font-size:13px;line-height:1.5;font-weight:500}
+.banner.error{background:var(--red-soft);color:var(--red-d)}
+:root[data-theme="dark"] .banner{color:var(--blue)}
+:root[data-theme="dark"] .banner.error{color:var(--red)}
+
+.field-card{margin-top:20px;padding:20px 20px 14px;background:var(--card);border-radius:var(--r-l);transition:box-shadow .15s}
+.field-card:focus-within{box-shadow:0 0 0 2px var(--blue)}
+#conversation{display:block;width:100%;min-height:150px;max-height:360px;padding:0;border:0;outline:0;resize:none;background:transparent;font-size:max(16px,calc(17px * var(--fs)));line-height:1.65}
+#conversation::placeholder{color:var(--ink4)}
+.ocr-row{display:flex;align-items:center;gap:10px;margin-top:12px;padding:10px;border-radius:var(--r-s);background:var(--fill)}
+#imagePreview{width:44px;height:44px;flex:none;border-radius:8px;object-fit:cover;background:var(--line)}
+.ocr-status{font-size:13px;line-height:1.45;color:var(--ink2)}
+.field-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid var(--fill)}
+.pill-btn{display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border:0;border-radius:999px;background:var(--fill);color:var(--ink2);font-size:13px;font-weight:600;cursor:pointer;transition:background .12s,transform .12s}
+.pill-btn:active{transform:scale(.97);background:var(--line)}
+.pill-btn svg{width:16px;height:16px;stroke-width:2}
+.count{font-size:12px;color:var(--ink4);font-variant-numeric:tabular-nums}
+
+/* ---------- 선택 바: 항상 가로 스크롤 ---------- */
+.chip{flex:none;padding:10px 16px;border:0;border-radius:999px;background:var(--card);color:var(--ink2);font-size:14px;font-weight:600;white-space:nowrap;box-shadow:inset 0 0 0 1px var(--line);transition:background .12s,color .12s,box-shadow .12s,transform .12s}
+.chip:active{transform:scale(.96)}
+.chip.selected{background:var(--blue-soft);color:var(--blue);box-shadow:inset 0 0 0 1.5px var(--blue)}
+.chip-row{--bleed:var(--pad);display:flex;flex-wrap:nowrap;gap:8px;margin:-2px calc(var(--bleed) * -1);padding:2px var(--bleed);overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;scroll-snap-type:x proximity;scroll-padding-inline:var(--bleed);
+  -webkit-mask-image:linear-gradient(to right,transparent 0,#000 var(--ml,0px),#000 calc(100% - var(--mr,0px)),transparent 100%);
+  mask-image:linear-gradient(to right,transparent 0,#000 var(--ml,0px),#000 calc(100% - var(--mr,0px)),transparent 100%)}
+.chip-row::-webkit-scrollbar{display:none}
+.chip-row>*{scroll-snap-align:start}
+.chip-row.dragging{scroll-snap-type:none;cursor:grabbing;user-select:none}
+.chip-row.dragging>*{pointer-events:none}
+.card .chip-row,.set-row .chip-row{--bleed:20px}
+.onboard .chip-row{--bleed:24px}
+.chip-row-tight{margin-bottom:12px}
+.chip-row .chip{background:var(--card)}
+.card .chip-row .chip,.set-row .chip-row .chip{background:var(--card)}
+
+/* 결과 */
+.result{display:none;margin-top:28px}
+.result.show{display:block;animation:rise .3s ease both}
+.result-card{padding:22px 20px 24px;background:var(--card);border-radius:var(--r-l)}
+.result-tag{display:inline-block;margin-bottom:14px;padding:5px 10px;border-radius:8px;background:var(--blue-soft);color:var(--blue);font-size:13px;font-weight:700}
+.analysis-note{margin:12px 6px 0;font-size:12px;line-height:1.6;color:var(--ink3)}
+.followup{display:none;margin-top:16px}
+.followup.show{display:block;animation:rise .3s ease both}
+.side-brand,.side-empty{display:none}
+
+/* ---------- buttons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:56px;padding:0 22px;border:0;border-radius:var(--r-m);font-size:16px;font-weight:700;letter-spacing:-.02em;transition:transform .12s,background .15s,opacity .15s}
+.btn:active{transform:scale(.98)}
+.btn-block{width:100%}
+.btn-grow{flex:1}
+.btn-primary{background:var(--blue);color:#fff}
+.btn-primary:active{background:var(--blue-d)}
+.btn-ghost{background:var(--ghost);color:var(--ink2)}
+.btn-danger{background:var(--red);color:#fff}
+.btn-danger:active{background:var(--red-d)}
+.btn:disabled{opacity:.5;cursor:default;transform:none}
+.btn.busy::before{content:"";width:18px;height:18px;border:2.5px solid #ffffff55;border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.text-button{border:0;background:none;padding:8px 4px;font-size:14px;font-weight:600;color:var(--ink3)}
+
+/* 하단에 붙는 버튼: 화면 아래에 붙어 있다가 컨텐츠 끝에서 제자리에 놓임 */
+.action-bar{position:sticky;z-index:40;bottom:calc(var(--tab-h) + var(--safe-b));margin:24px calc(var(--pad) * -1) 0;padding:28px var(--pad) 12px;background:linear-gradient(to top,var(--bg) 58%,transparent)}
+
+/* ---------- tab bar ---------- */
+.tabbar{position:fixed;z-index:50;left:50%;transform:translateX(-50%);bottom:0;width:min(100%,var(--col));padding-bottom:var(--safe-b);background:var(--tabbar-bg);-webkit-backdrop-filter:saturate(180%) blur(18px);backdrop-filter:saturate(180%) blur(18px);box-shadow:0 -1px 0 var(--line)}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);height:var(--tab-h)}
+.tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:0;background:none;color:var(--ink4);font-size:11px;font-weight:600;transition:color .15s,transform .12s}
+.tab:active{transform:scale(.94)}
+.tab svg{width:25px;height:25px;stroke-width:1.9}
+.tab.active{color:var(--ink)}
+.tab.active svg{stroke-width:2.2}
+.tab.active[data-go="home"] svg{fill:currentColor}
+
+/* ---------- 해석 내역 (카톡방 목록) ---------- */
+.history-wrap{max-width:760px;margin:0 auto;padding-top:20px}
+.search{display:flex;align-items:center;gap:10px;height:48px;padding:0 16px;border-radius:14px;background:var(--card);color:var(--ink3);transition:box-shadow .15s}
+.search:focus-within{box-shadow:0 0 0 2px var(--blue)}
+.search svg{width:20px;height:20px;flex:none}
+.search input{flex:1;min-width:0;border:0;outline:0;background:none;font-size:16px;color:var(--ink)}
+.search input::placeholder{color:var(--ink4)}
+.list-head{display:flex;align-items:center;justify-content:space-between;margin:20px 4px 8px;font-size:13px;font-weight:600;color:var(--ink3)}
+.list-head .text-button{padding:6px 4px;color:var(--blue)}
+.rooms{overflow:hidden;border-radius:var(--r-l);background:var(--card)}
+.rooms:empty{display:none}
+.room-wrap{position:relative;display:flex;align-items:center}
+.room-wrap+.room-wrap{border-top:1px solid var(--fill)}
+.room{flex:1;min-width:0;display:flex;align-items:center;gap:14px;padding:14px 20px;border:0;background:none;text-align:left;transition:background .12s}
+.room:active{background:var(--fill)}
+.room-avatar{width:52px;height:52px;flex:none;display:grid;place-items:center;border-radius:20px;font-size:25px}
+.room-body{flex:1;min-width:0}
+.room-top{display:flex;align-items:center;gap:8px}
+.room-title{flex:1;min-width:0;font-size:16px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.room-time{flex:none;font-size:12px;color:var(--ink3)}
+.room-preview{display:flex;align-items:center;gap:6px;margin-top:4px;font-size:14px;color:var(--ink3);min-width:0}
+.room-preview span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.room-rel{flex:none;padding:2px 7px;border-radius:6px;background:var(--fill);font-size:11px;font-weight:600;color:var(--ink2)}
+.room-del{display:none;flex:none;width:26px;height:26px;margin-left:16px;padding:0;border:0;border-radius:50%;background:var(--red);color:#fff;place-items:center}
+.room-del svg{width:14px;height:14px;stroke-width:3}
+.rooms.editing .room-del{display:grid}
+.empty-state{display:flex;flex-direction:column;align-items:center;gap:8px;padding:56px 20px;text-align:center;font-size:14px;line-height:1.5;color:var(--ink3)}
+.empty-state b{font-size:18px;font-weight:700;color:var(--ink)}
+.empty-icon{display:grid;place-items:center;width:72px;height:72px;margin-bottom:8px;border-radius:24px;background:var(--blue-soft);font-size:34px}
+.empty-state .btn{height:48px;margin-top:16px}
+
+/* ---------- 서브 화면 (프로필·설정·대화방) ---------- */
+.subscreen{width:100%;max-width:720px;margin:0 auto}
+.sub-top{position:sticky;top:0;z-index:30;display:flex;align-items:center;height:calc(56px + var(--safe-t));padding-top:var(--safe-t);margin:0 -10px;background:var(--bg)}
+.sub-top h1{flex:1;min-width:0;margin-left:2px;font-size:19px;font-weight:700;letter-spacing:-.03em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* 설정 */
+.set-title{margin:28px 4px 10px;font-size:14px;font-weight:700;color:var(--ink3)}
+.subscreen .list>*+*{border-top:1px solid var(--fill)}
+.subscreen .list{padding:0}
+.set-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 20px;cursor:pointer}
+.set-row.stack{flex-direction:column;align-items:stretch;gap:14px;cursor:default}
+.set-text b{display:block;font-size:16px;font-weight:600}
+.set-text small{display:block;margin-top:3px;font-size:13px;font-weight:400;line-height:1.45;color:var(--ink3)}
+.segmented{display:flex;padding:3px;border-radius:12px;background:var(--fill)}
+.segmented button{flex:1;padding:10px 0;border:0;border-radius:10px;background:none;font-size:14px;font-weight:600;color:var(--ink3);transition:background .15s,color .15s}
+.segmented button.selected{background:var(--seg-on);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.switch{position:relative;flex:none;width:51px;height:31px}
+.switch input{position:absolute;inset:0;z-index:1;margin:0;opacity:0;cursor:pointer}
+.switch span{position:absolute;inset:0;border-radius:999px;background:var(--ink4);transition:background .2s}
+.switch span::after{content:"";position:absolute;top:3px;left:3px;width:25px;height:25px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
+.switch input:checked+span{background:var(--blue)}
+.switch input:checked+span::after{transform:translateX(20px)}
+.switch input:focus-visible+span{outline:2px solid var(--blue);outline-offset:2px}
+
+/* ---------- profile ---------- */
+.avatar{width:56px;height:56px;flex:none;display:grid;place-items:center;border-radius:50%;background:var(--blue-soft) center/cover no-repeat;font-size:28px;line-height:1;overflow:hidden}
+.avatar-sm{width:44px;height:44px;font-size:22px}
+.avatar-xl{width:104px;height:104px;margin:8px auto 0;font-size:52px}
+.me-card{display:flex;align-items:center;gap:16px;width:100%;margin-top:20px;border:0;text-align:left;color:inherit;transition:transform .12s}
+.me-card:active{transform:scale(.99)}
+.me-text{flex:1;min-width:0}
+.me-text b{display:block;font-size:19px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.me-text span{display:block;margin-top:3px;font-size:14px;color:var(--ink3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.list-info{margin-top:12px}
+.info-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:15px 20px;font-size:15px}
+.info-row span{color:var(--ink3)}
+.info-row b{font-weight:600;text-align:right}
+.privacy summary{list-style:none;display:flex;align-items:center;justify-content:space-between;padding:15px 20px;font-size:15px;cursor:pointer}
+.privacy summary::-webkit-details-marker{display:none}
+.privacy summary svg{width:18px;height:18px;color:var(--ink4);transition:transform .2s}
+.privacy[open] summary svg{transform:rotate(90deg)}
+.privacy p{padding:0 20px 18px;font-size:13px;line-height:1.65;color:var(--ink3)}
+
+/* 프로필 설정 */
+.avatar-edit{text-align:center}
+.avatar-edit .label{text-align:left}
+.avatar-opt{flex:none;display:grid;place-items:center;width:56px;height:56px;padding:0;border:0;border-radius:50%;font-size:28px;line-height:1;box-shadow:inset 0 0 0 1px var(--line);transition:transform .12s}
+.avatar-opt:active{transform:scale(.94)}
+.avatar-opt.selected{box-shadow:inset 0 0 0 3px var(--blue)}
+.avatar-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:14px}
+.avatar-edit .pill-btn{background:var(--card)}
+.edit-fields{margin-top:20px}
+.field-label{display:block;margin:22px 0 8px;font-size:14px;font-weight:600;color:var(--ink3)}
+.field-label.first{margin-top:0}
+.input{display:block;width:100%;height:56px;padding:0 16px;border:0;border-radius:var(--r-m);outline:0;background:var(--fill);font-size:17px;transition:box-shadow .15s,background .15s}
+.input:focus{background:var(--card);box-shadow:0 0 0 2px var(--blue)}
+.input::placeholder{color:var(--ink4)}
+
+/* ---------- 해석 대화방 ---------- */
+.room-log{display:flex;flex-direction:column;gap:14px;padding:8px 0 200px}
+.date-divider{align-self:center;padding:6px 12px;border-radius:999px;background:color-mix(in srgb,var(--ink) 8%,transparent);font-size:12px;font-weight:600;color:var(--ink3)}
+.bubble-row{display:flex;align-items:flex-end;gap:6px}
+.bubble-row.user{flex-direction:row-reverse}
+.bubble-row.lumi{align-items:flex-start;gap:10px}
+.bubble-col{display:flex;flex-direction:column;gap:5px;min-width:0;max-width:calc(100% - 50px)}
+.bubble-name{font-size:12px;font-weight:600;color:var(--ink3);margin-left:2px}
+.bubble-line{display:flex;align-items:flex-end;gap:6px}
+.bubble-row .msg{max-width:min(86%,560px)}
+.bubble-row.user .msg{max-width:min(82%,560px)}
+.bubble-col .msg{max-width:100%}
+.bubble-row time{flex:none;font-size:11px;color:var(--ink3);padding-bottom:2px}
+.mini-avatar{width:40px;height:40px;flex:none;display:grid;place-items:center;border-radius:16px;background:var(--blue-soft);font-size:21px}
+
+/* ---------- toast & sheet ---------- */
+.toast{position:fixed;z-index:80;left:50%;bottom:calc(var(--tab-h) + var(--safe-b) + 110px);max-width:calc(100% - 40px);padding:12px 18px;border-radius:14px;background:#333d4b;color:#fff;font-size:14px;font-weight:500;line-height:1.4;text-align:center;opacity:0;transform:translate(-50%,8px);pointer-events:none;transition:opacity .2s,transform .2s}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+:root[data-theme="dark"] .toast{background:#4a4a55}
+
+.sheet-backdrop{position:fixed;z-index:200;inset:0;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.45);animation:fade .2s ease both}
+.sheet{width:min(100%,var(--col));padding:28px 20px calc(20px + var(--safe-b));background:var(--card);border-radius:28px 28px 0 0;animation:slide .26s cubic-bezier(.2,.8,.2,1) both}
+.sheet b{display:block;font-size:20px;font-weight:700}
+.sheet p{margin-top:8px;font-size:15px;line-height:1.55;color:var(--ink3)}
+.sheet-actions{display:flex;gap:10px;margin-top:24px}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes slide{from{transform:translateY(100%)}to{transform:none}}
+
+/* ---------- onboarding ---------- */
+.onboard{position:fixed;z-index:100;inset:0;display:none;flex-direction:column;background:var(--card);padding-top:var(--safe-t)}
+.onboard.active{display:flex}
+.onboard-body{flex:1;overflow-y:auto;width:min(100%,var(--col));margin:0 auto;padding:36px 24px 16px}
+.onboard-foot{display:flex;gap:10px;width:min(100%,var(--col));margin:0 auto;padding:12px 24px calc(20px + var(--safe-b))}
+.welcome-body{display:flex;flex-direction:column;justify-content:center;padding-bottom:60px}
+.welcome-logo{display:block;width:min(330px,82vw);height:auto;margin:0 auto 30px;object-fit:contain;object-position:center}
+.welcome-title{display:none}
+.welcome-title span{color:var(--blue)}
+.welcome-sub{margin-top:20px;font-size:17px;line-height:1.65;color:var(--ink3)}
+.onboard-title{font-size:28px;line-height:1.36;font-weight:700;letter-spacing:-.035em}
+.onboard-desc{margin-top:10px;font-size:15px;line-height:1.55;color:var(--ink3)}
+.setup-preview{height:168px;margin:24px 0 4px;border-radius:var(--r-l);background:radial-gradient(circle at 50% 66%,var(--stage-a) 0,var(--stage-b) 42%,var(--stage-c) 78%);overflow:hidden}
+.setup-preview{height:auto;margin:22px 0 12px;padding:0;background:none;overflow:visible;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:end}
+.model-choice{min-width:0;min-height:190px;padding:0;border:0;border-radius:0;background:transparent;color:var(--ink);display:flex;align-items:center;justify-content:flex-end;transition:transform .18s,opacity .18s;opacity:.62;cursor:pointer}
+.model-choice:active{transform:scale(.97)}
+.model-choice.selected{opacity:1;transform:scale(1.06)}
+.model-choice-preview{display:block;width:100%;height:190px;border-radius:0;overflow:visible;background:transparent}
+.model-choice-preview model-viewer{display:block;width:100%;height:100%;--poster-color:transparent;background:transparent;pointer-events:none}
+.model-choice b,.model-choice small{display:none}
+.model-picker-hint{display:none}
+@media(max-width:360px){.model-choice{min-height:155px}.model-choice-preview{height:155px}}
+
+/* ---------- 작은 화면 / 모션 ---------- */
+@media(max-height:700px){
+  .lumi-stage{height:260px}
+  .hero-title,.page-title h1,.onboard-title{font-size:25px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+
+/* ==========================================================
+   반응형
+   · ~767px   : 모바일 (기본값, 하단 탭바)
+   · 768~1023 : 태블릿 — 넓은 단일 컬럼 + 하단 탭바
+   · 1024px~  : 데스크톱 — 왼쪽 사이드바 + 2단 레이아웃
+   ========================================================== */
+
+/* 마우스가 있는 기기: hover 반응 */
+@media(hover:hover){
+  .row:hover,.room:hover,.menu-item:hover,.menu-head:hover{background:var(--fill)}
+  .chip:hover{box-shadow:inset 0 0 0 1px var(--ink4)}
+  .chip.selected:hover{box-shadow:inset 0 0 0 1.5px var(--blue)}
+  .btn-primary:hover,.cta:hover{background:var(--blue-d)}
+  .btn-ghost:hover{filter:brightness(.96)}
+  .btn-danger:hover{background:var(--red-d)}
+  .pill-btn:hover{background:var(--line)}
+  .icon-btn:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+  .privacy summary:hover{background:var(--fill)}
+  .text-button:hover{color:var(--ink)}
+  .send:not(:disabled):hover{background:var(--blue-d)}
+  .chip-row{cursor:grab}
+}
+
+/* ---------- 태블릿 ---------- */
+@media(min-width:768px){
+  :root{--col:680px;--pad:24px}
+  .hero-title,.page-title h1,.onboard-title{font-size:32px}
+  .lumi-stage{height:clamp(340px,44dvh,440px)}
+  #conversation{min-height:190px}
+
+  /* 바텀시트 → 가운데 모달 */
+  .sheet-backdrop{align-items:center}
+  .sheet{width:min(420px,calc(100% - 40px));padding-bottom:24px;border-radius:28px;animation:pop .22s ease both}
+
+  /* 온보딩: 회색 배경 위의 카드 */
+  .onboard{background:var(--bg);align-items:center;justify-content:center}
+  .onboard-body{flex:0 1 auto;width:min(100%,480px);padding:44px 40px 12px;background:var(--card);border-radius:28px 28px 0 0;max-height:calc(100dvh - 140px)}
+  .onboard-foot{width:min(100%,480px);padding:12px 40px 40px;background:var(--card);border-radius:0 0 28px 28px}
+  .onboard .chip-row{--bleed:40px}
+  .welcome-body{padding-bottom:12px}
+  .welcome-title{font-size:56px}
+}
+
+/* ---------- 데스크톱 ---------- */
+@media(min-width:1024px){
+  :root{--col:1120px;--pad:48px;--side-w:248px}
+
+  #app{padding-left:var(--side-w);padding-bottom:64px}
+  .toast{left:calc(50% + var(--side-w) / 2);bottom:40px}
+
+  /* 상단바: 브랜드는 사이드바로 이동, 버튼만 오른쪽에 */
+  .top .brand{display:none}
+  .top{justify-content:flex-end}
+
+  /* 하단 탭바 → 왼쪽 사이드바 */
+  .tabbar,body[data-screen="room"] .tabbar{display:block;top:0;bottom:0;left:0;transform:none;width:var(--side-w);padding:28px 16px;background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:1px 0 0 var(--line)}
+  .side-brand{display:block;padding:6px 14px 32px;width:150px}
+  .side-brand img{display:block;width:100%;height:auto;object-fit:contain;object-position:left center}
+  .side-brand span{color:var(--blue)}
+  .tabs{display:flex;flex-direction:column;gap:4px;height:auto}
+  .tab{flex-direction:row;justify-content:flex-start;gap:12px;height:52px;padding:0 16px;border-radius:14px;font-size:16px;font-weight:600;color:var(--ink3)}
+  .tab svg{width:22px;height:22px}
+  .tab:hover{background:var(--fill);color:var(--ink)}
+  .tab.active,.tab.active:hover{background:var(--blue-soft);color:var(--blue)}
+
+  .hero-title,.page-title h1{font-size:36px;padding-top:12px}
+  .page-title p{font-size:16px}
+  #interpret .page-title{padding-top:28px}
+  .chip-row{--bleed:0px}
+
+  /* 하단 고정 채팅 바: 사이드바를 뺀 영역 가운데 */
+  .chat-dock,body[data-screen="room"] .chat-dock{--dock-pad:20px;left:calc(50% + var(--side-w) / 2);width:min(calc(100% - var(--side-w)),760px);bottom:0;padding-bottom:24px}
+  .action-bar{position:static;margin:20px 0 0;padding:0;background:none}
+  #home.active{padding-bottom:140px}
+
+  /* 홈: 왼쪽 캐릭터(고정) / 오른쪽 행동 */
+  .home-grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:32px;align-items:start;margin-top:24px}
+  .home-left{position:sticky;top:32px}
+  .home-left .lumi{margin-top:0}
+  .lumi-stage{height:clamp(380px,56dvh,520px)}
+  .home-right .cta{margin-top:0}
+  .home-right .section-title:first-of-type{margin-top:28px}
+
+  /* 해석: 왼쪽 입력 / 오른쪽 결과 */
+  .split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:start}
+  .split-main .field-card{margin-top:24px}
+  .split-side{padding-top:24px}
+  .split-side .result{margin-top:0}
+  #conversation{min-height:240px}
+  .side-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:360px;padding:32px;border:2px dashed var(--line);border-radius:var(--r-l);text-align:center;color:var(--ink3);font-size:14px}
+  .side-empty svg{width:34px;height:34px;margin-bottom:6px;fill:var(--ink4);stroke:none}
+  .side-empty b{font-size:17px;font-weight:700;color:var(--ink2)}
+  .result.show ~ .side-empty{display:none}
+
+  /* 프로필: 왼쪽 정보 / 오른쪽 메뉴 */
+  .profile-grid{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:32px;align-items:start;margin-top:24px}
+  .profile-left .me-card{margin-top:0}
+}
+
+@media(min-width:1440px){
+  :root{--col:1200px}
+}
+
+</style>
+<script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
+
+</head>
+<body class="onboarding" data-screen="home">
+
+<!-- ───────── 온보딩 1: 시작 ───────── -->
+<div id="welcomeScreen" class="onboard active" role="dialog" aria-label="시작 화면">
+  <div class="onboard-body welcome-body">
+    <img class="welcome-logo" src="/assets/brand-logo.png" alt="뭐라는 거야? 로고">
+    <p class="welcome-sub">말의 의미부터 마음속 이야기까지<br>캐릭터와 함께 천천히 풀어봐.</p>
+  </div>
+  <div class="onboard-foot">
+    <button type="button" class="btn btn-primary btn-block" id="welcomeTouch">시작하기</button>
+  </div>
+</div>
+
+<!-- ───────── 온보딩 2: 이름·캐릭터 설정 ───────── -->
+<div id="setupScreen" class="onboard" role="dialog" aria-label="이름과 캐릭터 설정">
+  <div class="onboard-body">
+    <h1 class="onboard-title">우리 먼저<br>인사할까?</h1>
+    <p class="onboard-desc">이름과 마음 메이트를 정해 줘. 언제든 바꿀 수 있어.</p>
+
+    <div class="setup-preview" id="characterModelOptions" role="radiogroup" aria-label="3D 캐릭터 선택">
+      <button type="button" class="model-choice selected" data-model="short" role="radio" aria-label="단발 머리 소녀 선택" aria-checked="true">
+        <span class="model-choice-preview">
+          <model-viewer src="/models/short-hair-girl.glb" alt="단발 머리 소녀"
+            camera-orbit="0deg 75deg auto" field-of-view="30deg"
+            disable-zoom interaction-prompt="none" shadow-intensity="0.45" exposure="1.05"></model-viewer>
+        </span>
+      </button>
+      <button type="button" class="model-choice" data-model="tied" role="radio" aria-label="머리 묶은 소녀 선택" aria-checked="false">
+        <span class="model-choice-preview">
+          <model-viewer src="/models/tied-hair-girl.glb" alt="머리 묶은 소녀"
+            camera-orbit="0deg 75deg auto" field-of-view="30deg"
+            disable-zoom interaction-prompt="none" shadow-intensity="0.45" exposure="1.05"></model-viewer>
+        </span>
+      </button>
+    </div>
+
+    <label class="field-label" for="userNameInput">내 이름</label>
+    <input class="input" id="userNameInput" maxlength="16" placeholder="어떻게 불러 줄까?" autocomplete="nickname">
+
+    <label class="field-label" for="characterNameInput">캐릭터 이름</label>
+    <input class="input" id="characterNameInput" maxlength="12" value="캐릭터" placeholder="캐릭터 이름을 지어 줘">
+
+    <div class="field-label">캐릭터 성격</div>
+    <div class="chip-row" id="personalityOptions" role="radiogroup" aria-label="캐릭터 성격">
+      <button type="button" class="chip personality-option selected" role="radio" aria-checked="true" data-personality="따뜻하고 다정한 친구">다정한 친구</button>
+      <button type="button" class="chip personality-option" role="radio" aria-checked="false" data-personality="밝고 장난기 있는 친구">밝은 친구</button>
+      <button type="button" class="chip personality-option" role="radio" aria-checked="false" data-personality="차분하고 신중한 친구">차분한 친구</button>
+    </div>
+    <p class="hint">이름과 성격은 이 기기에만 저장돼.</p>
+  </div>
+  <div class="onboard-foot">
+    <button type="button" class="btn btn-ghost" id="setupBack">이전</button>
+    <button type="button" class="btn btn-primary btn-grow" id="finishSetup">완료</button>
+  </div>
+</div>
+
+<!-- ───────── 앱 본문 ───────── -->
+<div id="app">
+<main class="shell">
+  <header class="top">
+    <div class="brand"><img src="/assets/brand-logo.png" alt="뭐라는 거야?"></div>
+    <div class="top-actions">
+      <button type="button" class="icon-btn" id="menuBtn" aria-label="메뉴" aria-haspopup="menu" aria-expanded="false" aria-controls="menuPop">
+        <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <button type="button" class="icon-btn" id="interpretSettingsBtn" data-go="interpretSettings" aria-label="해석 설정">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+    </div>
+
+    <!-- 홈 메뉴 -->
+    <div class="menu-pop" id="menuPop" role="menu" aria-label="메뉴" hidden>
+      <button type="button" class="menu-head" role="menuitem" data-go="profileEdit">
+        <span class="avatar avatar-sm" data-avatar aria-hidden="true"></span>
+        <span class="menu-head-text"><b data-user-label>나</b><small>프로필 설정</small></span>
+        <svg class="row-chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>
+      </button>
+      <button type="button" class="menu-item" role="menuitem" data-open-history>
+        <svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H18a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9l-5 4z"/></svg>해석 내역
+      </button>
+      <button type="button" class="menu-item" role="menuitem" data-go="interpretSettings">
+        <svg viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg>해석 설정
+      </button>
+      <button type="button" class="menu-item" role="menuitem" data-go="appSettings">
+        <svg viewBox="0 0 24 24"><rect x="5" y="2.5" width="14" height="19" rx="3"/><path d="M11 18h2"/></svg>앱 설정
+      </button>
+    </div>
+  </header>
+
+  <!-- ===== 홈 ===== -->
+  <section id="home" class="screen active">
+    <h1 class="hero-title" id="homeTitle">무슨 일이 있었어?<br>내가 같이 들어줄게.</h1>
+
+    <div class="home-grid">
+    <div class="home-left">
+    <div class="lumi">
+      <div class="lumi-stage">
+        <model-viewer id="homeCharacter" src="/models/short-hair-girl.glb" alt="선택한 마음 메이트 3D 캐릭터"
+          camera-orbit="0deg 75deg auto" field-of-view="30deg"
+          camera-controls disable-zoom interaction-prompt="none"
+          autoplay
+          shadow-intensity="0.55" exposure="1.05"></model-viewer>
+      </div>
+      <div class="lumi-say" id="homeBubble">
+        <small class="lumi-name"><span id="characterName">캐릭터</span><i>캐릭터를 눌러 인사해 봐</i></small>
+        <span id="bubbleText">오늘 마음에 걸리는 말이 있었어?</span>
+      </div>
+    </div>
+    </div>
+    <div class="home-right">
+    <button type="button" class="cta" data-go="interpret">
+      <span>
+        <b>마음에 걸리는 대화가 있어?</b>
+        <span class="sub">대화를 붙여 넣으면 같이 해석해 줄게</span>
+      </span>
+      <span class="cta-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </button>
+
+    <h2 class="section-title">이런 고민이 있다면</h2>
+    <div class="list">
+      <button type="button" class="row quick" data-prompt="친구가 한 말이 무슨 뜻인지 모르겠어.">
+        <span class="row-icon tone-blue"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H18a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9l-5 4z"/></svg></span>
+        <span class="row-text"><b>친구 말 해석</b><small>무슨 뜻으로 한 말인지 궁금할 때</small></span>
+        <svg class="row-chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>
+      </button>
+      <button type="button" class="row quick" data-prompt="상대방의 말투가 평소와 달라서 신경 쓰여.">
+        <span class="row-icon tone-green"><svg viewBox="0 0 24 24"><path d="M3 12h3l2.5-7 4 14 3-9 1.5 2H21"/></svg></span>
+        <span class="row-text"><b>말투가 신경 쓰여</b><small>평소와 다르게 느껴질 때</small></span>
+        <svg class="row-chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>
+      </button>
+      <button type="button" class="row quick" data-prompt="어떻게 답장하면 좋을지 모르겠어.">
+        <span class="row-icon tone-orange"><svg viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></span>
+        <span class="row-text"><b>답장 고민</b><small>어떻게 보낼지 막막할 때</small></span>
+        <svg class="row-chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>
+      </button>
+    </div>
+
+    <h2 class="section-title" id="homeChatTitle">캐릭터에게 물어보기</h2>
+    <p class="hint hint-top">아래 입력창에 바로 물어봐. 보낸 내용은 HyperCLOVA X로 전달돼요.</p>
+    <div class="msg-log flow" id="homeChatLog" aria-live="polite" aria-label="캐릭터와의 대화"></div>
+    </div>
+    </div>
+  </section>
+
+  <!-- ===== 해석 ===== -->
+  <section id="interpret" class="screen">
+    <div class="seg-tabs" role="tablist" aria-label="해석 보기">
+      <button type="button" class="seg-tab active" role="tab" aria-selected="true" data-view="new">새 해석</button>
+      <button type="button" class="seg-tab" role="tab" aria-selected="false" data-view="history">해석 내역<i id="historyCount" hidden>0</i></button>
+    </div>
+
+    <!-- 새 해석 -->
+    <div id="viewNew">
+    <div class="page-title">
+      <h1>어떤 말이<br>마음에 걸렸어?</h1>
+      <p>있는 그대로 적어 줘. 단정하지 않고 같이 살펴볼게.</p>
+    </div>
+
+    <div class="split">
+    <div class="split-main">
+    <div class="banner" id="apiStatus" role="status" hidden></div>
+
+    <div class="field-card">
+      <textarea id="conversation" maxlength="12000" placeholder="예: 친구가 '너 요즘 바쁘네?'라고 했는데 어떤 의미인지 모르겠어." aria-label="대화 내용"></textarea>
+      <div class="ocr-row" id="ocrRow" hidden>
+        <img id="imagePreview" alt="선택한 대화 이미지 미리보기">
+        <span class="ocr-status" id="ocrStatus" aria-live="polite"></span>
+      </div>
+      <div class="field-foot">
+        <label class="pill-btn" for="chatImage">
+          <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-9 9"/></svg>
+          캡처에서 가져오기
+        </label>
+        <span class="count" id="charCount">0 / 12,000</span>
+      </div>
+      <input id="chatImage" type="file" accept="image/*" hidden>
+    </div>
+    <p class="hint">캡처 이미지는 기기 안에서 글자만 읽어요. 이미지는 저장하거나 전송하지 않아요.</p>
+
+    <div class="label">누구와 나눈 대화야?</div>
+    <div class="chip-row" data-group="relationship" role="radiogroup" aria-label="대화 상대">
+      <button type="button" class="chip selected" role="radio" aria-checked="true">친구</button>
+      <button type="button" class="chip" role="radio" aria-checked="false">썸·연인</button>
+      <button type="button" class="chip" role="radio" aria-checked="false">가족</button>
+      <button type="button" class="chip" role="radio" aria-checked="false">직장 동료</button>
+      <button type="button" class="chip" role="radio" aria-checked="false">선후배</button>
+      <button type="button" class="chip" role="radio" aria-checked="false">잘 모르겠어</button>
+    </div>
+
+    <div class="label">지금 내 마음은?</div>
+    <div class="chip-row" data-group="mood" role="radiogroup" aria-label="내 마음 상태">
+      <button type="button" class="chip" role="radio" aria-checked="false">편안해</button>
+      <button type="button" class="chip" role="radio" aria-checked="false">괜찮은데 신경 쓰여</button>
+      <button type="button" class="chip selected" role="radio" aria-checked="true">조금 신경 쓰여</button>
+      <button type="button" class="chip" role="radio" aria-checked="false">마음이 복잡해</button>
+      <button type="button" class="chip" role="radio" aria-checked="false">많이 속상해</button>
+    </div>
+
+    <div class="label">가장 궁금한 점</div>
+    <div class="chip-row" data-group="focus" role="radiogroup" aria-label="궁금한 점">
+      <button type="button" class="chip" role="radio" aria-checked="false">말투</button>
+      <button type="button" class="chip selected" role="radio" aria-checked="true">상대의 의도</button>
+      <button type="button" class="chip" role="radio" aria-checked="false">상대의 감정</button>
+      <button type="button" class="chip" role="radio" aria-checked="false">답장</button>
+    </div>
+
+    <div class="action-bar">
+      <button type="button" class="btn btn-primary btn-block" id="analyze"><span id="analyzeLabel">캐릭터와 함께 해석하기</span></button>
+    </div>
+    </div>
+
+    <div class="split-side">
+    <div class="result" id="result" aria-live="polite">
+      <div class="result-card">
+        <span class="result-tag">캐릭터의 해석</span>
+        <div class="rich" id="resultBody"></div>
+      </div>
+      <p class="analysis-note">상대의 실제 마음을 확정하는 분석은 아니야. 대화에 드러난 표현과 맥락을 바탕으로 가능한 해석을 정리했어.</p>
+    </div>
+
+    <div class="followup" id="followup">
+      <div class="card">
+        <h2 class="card-title">캐릭터에게 더 물어보기</h2>
+        <div class="msg-log" id="chatLog" aria-live="polite"></div>
+        <div class="chip-row chip-row-tight">
+          <button type="button" class="chip" data-follow="이 해석의 근거를 조금 더 자세히 알려줘.">왜 그렇게 생각해?</button>
+          <button type="button" class="chip" data-follow="상대방의 다른 의도일 가능성도 알려줘.">다른 가능성은?</button>
+          <button type="button" class="chip" data-follow="부담스럽지 않게 답장하고 싶어. 문장을 추천해 줘.">답장 추천</button>
+        </div>
+        <div class="composer">
+          <textarea id="followInput" rows="1" maxlength="1000" placeholder="궁금한 점을 이어서 물어봐" aria-label="이어서 질문하기"></textarea>
+          <button type="button" class="send" id="followSend" aria-label="질문 보내기"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-empty" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M12 2.5l2.4 6.6L21 11.5l-6.6 2.4L12 20.5l-2.4-6.6L3 11.5l6.6-2.4z"/></svg>
+      <b>캐릭터의 해석이 여기에 나타나요</b>
+      <span>왼쪽에 대화를 적고 해석하기를 눌러 봐</span>
+    </div>
+    </div>
+    </div>
+    </div>
+
+    <!-- 해석 내역 (카톡방 목록) -->
+    <div id="viewHistory" hidden>
+      <div class="history-wrap">
+        <label class="search">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input type="search" id="historySearch" placeholder="해석 내역 검색" aria-label="해석 내역 검색" autocomplete="off">
+        </label>
+        <div class="list-head" id="listHead">
+          <span id="historyTotal">전체 0</span>
+          <button type="button" class="text-button" id="historyEdit">편집</button>
+        </div>
+        <div class="rooms" id="roomList"></div>
+        <div class="empty-state" id="historyEmpty" hidden>
+          <div class="empty-icon" aria-hidden="true">💬</div>
+          <b id="historyEmptyTitle">아직 해석 내역이 없어요</b>
+          <span id="historyEmptyDesc">마음에 걸리는 대화를 해석하면 여기에 쌓여요.</span>
+          <button type="button" class="btn btn-primary" id="historyStart">첫 해석 시작하기</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 프로필 ===== -->
+  <section id="profile" class="screen">
+    <div class="page-title"><h1>나의 공간</h1></div>
+
+    <div class="profile-grid">
+    <div class="profile-left">
+      <button type="button" class="card me-card" data-go="profileEdit">
+        <span class="avatar" data-avatar aria-hidden="true"></span>
+        <span class="me-text">
+          <b id="profileName">반가워, 오늘도!</b>
+          <span id="profileCharacter">캐릭터 · 따뜻하고 다정한 친구</span>
+        </span>
+        <svg class="row-chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>
+      </button>
+      <div class="list list-info">
+        <div class="info-row"><span>해석 내역</span><b id="profileHistoryCount">0개</b></div>
+        <div class="info-row"><span>기록 저장 위치</span><b>이 기기에만</b></div>
+      </div>
+    </div>
+    <div class="profile-right">
+      <div class="list">
+        <button type="button" class="row" data-go="profileEdit">
+          <span class="row-icon tone-blue"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></svg></span>
+          <span class="row-text"><b>프로필 설정</b><small>프로필 이미지, 이름, 캐릭터</small></span>
+          <svg class="row-chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>
+        </button>
+        <button type="button" class="row" data-open-history>
+          <span class="row-icon tone-green"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H18a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9l-5 4z"/></svg></span>
+          <span class="row-text"><b>해석 내역</b><small>지난 해석을 다시 보고 이어서 물어봐요</small></span>
+          <svg class="row-chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>
+        </button>
+        <button type="button" class="row" data-go="interpretSettings">
+          <span class="row-icon tone-orange"><svg viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg></span>
+          <span class="row-text"><b>해석 설정</b><small>기록 저장, 기본 상대, 답변 길이</small></span>
+          <svg class="row-chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>
+        </button>
+        <button type="button" class="row" data-go="appSettings">
+          <span class="row-icon tone-gray"><svg viewBox="0 0 24 24"><rect x="5" y="2.5" width="14" height="19" rx="3"/><path d="M11 18h2"/></svg></span>
+          <span class="row-text"><b>앱 설정</b><small>화면 모드, 글자 크기, 데이터</small></span>
+          <svg class="row-chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>
+        </button>
+      </div>
+    </div>
+    </div>
+  </section>
+
+  <!-- ===== 프로필 설정 ===== -->
+  <section id="profileEdit" class="screen subscreen">
+    <div class="sub-top">
+      <button type="button" class="icon-btn" data-back aria-label="뒤로"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <h1>프로필 설정</h1>
+    </div>
+
+    <div class="avatar-edit">
+      <div class="avatar avatar-xl" id="editAvatar" aria-label="현재 프로필 이미지"></div>
+      <div class="label">프로필 이미지</div>
+      <div class="chip-row avatar-presets" id="avatarPresets" role="radiogroup" aria-label="프로필 이미지 선택"></div>
+      <div class="avatar-actions">
+        <label class="pill-btn" for="avatarFile">
+          <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-9 9"/></svg>
+          앨범에서 선택
+        </label>
+        <button type="button" class="pill-btn" id="avatarReset">기본 이미지로</button>
+        <input id="avatarFile" type="file" accept="image/*" hidden>
+      </div>
+      <p class="hint">선택한 사진은 기기 안에서 작게 줄여 이 기기에만 저장돼요.</p>
+    </div>
+
+    <div class="card edit-fields">
+      <label class="field-label first" for="editUserName">내 이름</label>
+      <input class="input" id="editUserName" maxlength="16" placeholder="어떻게 불러 줄까?" autocomplete="nickname">
+      <label class="field-label" for="editCharName">캐릭터 이름</label>
+      <input class="input" id="editCharName" maxlength="12" placeholder="캐릭터 이름">
+      <div class="field-label">캐릭터 성격</div>
+      <div class="chip-row" id="editPersonality" role="radiogroup" aria-label="캐릭터 성격">
+        <button type="button" class="chip" role="radio" aria-checked="false" data-personality="따뜻하고 다정한 친구">다정한 친구</button>
+        <button type="button" class="chip" role="radio" aria-checked="false" data-personality="밝고 장난기 있는 친구">밝은 친구</button>
+        <button type="button" class="chip" role="radio" aria-checked="false" data-personality="차분하고 신중한 친구">차분한 친구</button>
+      </div>
+    </div>
+
+    <div class="action-bar">
+      <button type="button" class="btn btn-primary btn-block" id="saveProfile">저장</button>
+    </div>
+  </section>
+
+  <!-- ===== 앱 설정 ===== -->
+  <section id="appSettings" class="screen subscreen">
+    <div class="sub-top">
+      <button type="button" class="icon-btn" data-back aria-label="뒤로"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <h1>앱 설정</h1>
+    </div>
+
+    <h2 class="set-title">화면</h2>
+    <div class="list">
+      <div class="set-row stack">
+        <div class="set-text"><b>화면 모드</b><small>시스템 설정을 따르거나 직접 고를 수 있어요</small></div>
+        <div class="segmented" data-setting="theme" role="radiogroup" aria-label="화면 모드">
+          <button type="button" role="radio" data-value="system">시스템</button>
+          <button type="button" role="radio" data-value="light">라이트</button>
+          <button type="button" role="radio" data-value="dark">다크</button>
+        </div>
+      </div>
+      <div class="set-row stack">
+        <div class="set-text"><b>글자 크기</b><small>답변과 입력창의 글자 크기를 바꿔요</small></div>
+        <div class="segmented" data-setting="fontScale" role="radiogroup" aria-label="글자 크기">
+          <button type="button" role="radio" data-value="sm">작게</button>
+          <button type="button" role="radio" data-value="md">보통</button>
+          <button type="button" role="radio" data-value="lg">크게</button>
+        </div>
+      </div>
+      <label class="set-row">
+        <span class="set-text"><b>캐릭터 애니메이션</b><small>끄면 캐릭터가 가만히 있어요</small></span>
+        <span class="switch"><input type="checkbox" data-setting="characterAnim" role="switch"><span></span></span>
+      </label>
+    </div>
+
+    <h2 class="set-title">시작</h2>
+    <div class="list">
+      <label class="set-row">
+        <span class="set-text"><b>시작 화면 건너뛰기</b><small>앱을 열면 바로 홈으로 가요</small></span>
+        <span class="switch"><input type="checkbox" data-setting="skipWelcome" role="switch"><span></span></span>
+      </label>
+    </div>
+
+    <h2 class="set-title">데이터</h2>
+    <div class="list">
+      <button type="button" class="row" id="clearHistoryApp">
+        <span class="row-text"><b>해석 내역 모두 삭제</b><small>이 기기에 저장된 해석 대화가 지워져요</small></span>
+      </button>
+      <button type="button" class="row row-danger" id="resetAll">
+        <span class="row-text"><b>앱 데이터 초기화</b><small>프로필, 설정, 해석 내역을 모두 지워요</small></span>
+      </button>
+    </div>
+
+    <h2 class="set-title">정보</h2>
+    <div class="list">
+      <div class="info-row"><span>앱 버전</span><b id="appVersion">1.1.0</b></div>
+      <div class="info-row"><span>AI 모델</span><b id="aiModel">확인 중…</b></div>
+      <details class="privacy">
+        <summary><span>개인정보 및 기록 관리</span><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></summary>
+        <p>대화 기록은 이 브라우저의 기기에만 저장돼. 업로드한 이미지는 저장하지 않고, OCR로 추출한 텍스트만 해석 요청에 포함해. 챗봇으로 전송된 텍스트는 CLOVA 서비스 처리 과정에도 전달돼.</p>
+      </details>
+    </div>
+  </section>
+
+  <!-- ===== 해석 설정 ===== -->
+  <section id="interpretSettings" class="screen subscreen">
+    <div class="sub-top">
+      <button type="button" class="icon-btn" data-back aria-label="뒤로"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <h1>해석 설정</h1>
+    </div>
+
+    <h2 class="set-title">저장</h2>
+    <div class="list">
+      <label class="set-row">
+        <span class="set-text"><b>해석 내역 자동 저장</b><small>끄면 앞으로의 해석은 내역에 남지 않아요</small></span>
+        <span class="switch"><input type="checkbox" data-setting="saveHistory" role="switch"><span></span></span>
+      </label>
+    </div>
+
+    <h2 class="set-title">기본값</h2>
+    <div class="list">
+      <div class="set-row stack">
+        <div class="set-text"><b>기본 대화 상대</b><small>새 해석을 시작할 때 미리 선택돼요</small></div>
+        <div class="chip-row" data-setting="defaultRelationship" role="radiogroup" aria-label="기본 대화 상대">
+          <button type="button" class="chip" role="radio" data-value="친구">친구</button>
+          <button type="button" class="chip" role="radio" data-value="썸·연인">썸·연인</button>
+          <button type="button" class="chip" role="radio" data-value="가족">가족</button>
+          <button type="button" class="chip" role="radio" data-value="직장 동료">직장 동료</button>
+          <button type="button" class="chip" role="radio" data-value="선후배">선후배</button>
+          <button type="button" class="chip" role="radio" data-value="잘 모르겠어">잘 모르겠어</button>
+        </div>
+      </div>
+      <div class="set-row stack">
+        <div class="set-text"><b>답변 길이</b><small>캐릭터가 해석을 얼마나 자세히 알려줄지 정해요</small></div>
+        <div class="segmented" data-setting="answerLength" role="radiogroup" aria-label="답변 길이">
+          <button type="button" role="radio" data-value="short">간단히</button>
+          <button type="button" role="radio" data-value="normal">보통</button>
+          <button type="button" role="radio" data-value="long">자세히</button>
+        </div>
+      </div>
+    </div>
+
+    <h2 class="set-title">관리</h2>
+    <div class="list">
+      <button type="button" class="row" id="openHistoryFromSettings">
+        <span class="row-text"><b>해석 내역 보기</b><small id="settingsHistoryCount">0개</small></span>
+        <svg class="row-chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>
+      </button>
+      <button type="button" class="row row-danger" id="clearHistorySettings">
+        <span class="row-text"><b>해석 내역 모두 삭제</b><small>되돌릴 수 없어요</small></span>
+      </button>
+    </div>
+  </section>
+
+  <!-- ===== 해석 대화방 ===== -->
+  <section id="room" class="screen subscreen">
+    <div class="sub-top">
+      <button type="button" class="icon-btn" data-back aria-label="뒤로"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <h1 id="roomTitle">해석 대화</h1>
+      <button type="button" class="icon-btn" id="roomDelete" aria-label="이 해석 삭제"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button>
+    </div>
+    <div class="room-log" id="roomLog" aria-live="polite"></div>
+  </section>
+</main>
+
+<!-- 홈 채팅 바 (하단 고정) -->
+<div class="chat-dock" id="homeDock">
+  <div class="dock-inner">
+    <div class="status" id="homeChatStatus" aria-live="polite"></div>
+    <div class="composer">
+      <textarea id="homeChatInput" rows="1" maxlength="12000" placeholder="이 말 무슨 뜻이야?" aria-label="캐릭터에게 보낼 메시지"></textarea>
+      <button type="button" class="send" id="homeChatSend" aria-label="메시지 보내기"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+    </div>
+  </div>
+</div>
+
+<!-- 해석 대화방 입력 바 (하단 고정) -->
+<div class="chat-dock" id="roomDock">
+  <div class="dock-inner">
+    <div class="chip-row chip-row-tight">
+      <button type="button" class="chip" data-room-follow="이 해석의 근거를 조금 더 자세히 알려줘.">왜 그렇게 생각해?</button>
+      <button type="button" class="chip" data-room-follow="상대방의 다른 의도일 가능성도 알려줘.">다른 가능성은?</button>
+      <button type="button" class="chip" data-room-follow="부담스럽지 않게 답장하고 싶어. 문장을 추천해 줘.">답장 추천</button>
+    </div>
+    <div class="composer">
+      <textarea id="roomInput" rows="1" maxlength="1000" placeholder="이어서 물어봐" aria-label="이어서 질문하기"></textarea>
+      <button type="button" class="send" id="roomSend" aria-label="질문 보내기"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+    </div>
+  </div>
+</div>
+
+<nav class="tabbar" aria-label="주요 메뉴">
+  <div class="side-brand"><img src="/assets/brand-logo.png" alt="뭐라는 거야?"></div>
+  <div class="tabs">
+    <button type="button" class="tab" data-go="interpret"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H18a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H7l-3 2z"/><path d="M8 8h8M8 12h5"/></svg><span>해석</span></button>
+    <button type="button" class="tab active" data-go="home"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>홈</span></button>
+    <button type="button" class="tab" data-go="profile"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></svg><span>프로필</span></button>
+  </div>
+</nav>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- 확인 시트 -->
+<div class="sheet-backdrop" id="sheet" hidden>
+  <div class="sheet" role="alertdialog" aria-modal="true" aria-labelledby="sheetTitle" aria-describedby="sheetDesc">
+    <b id="sheetTitle"></b>
+    <p id="sheetDesc"></p>
+    <div class="sheet-actions">
+      <button type="button" class="btn btn-ghost" id="sheetCancel">취소</button>
+      <button type="button" class="btn btn-danger btn-grow" id="sheetOk">삭제</button>
+    </div>
+  </div>
+</div>
+</div>
+
+<script>
+/* 뭐라는 거야? — 클라이언트 로직
+   (UI는 index.html / styles.css, 서버는 server.js) */
+'use strict';
+
+const APP_VERSION = '1.1.0';
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+
+/* ==========================================================
+   공통 헬퍼
+   ========================================================== */
+function node(tag, cls, text) {
+  const el = document.createElement(tag);
+  if (cls) el.className = cls;
+  if (text !== undefined) el.textContent = text;
+  return el;
+}
+function svgIcon(d) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  const path = document.createElementNS(ns, 'path');
+  path.setAttribute('d', d);
+  svg.append(path);
+  return svg;
+}
+
+let toastTimer;
+function toast(text) {
+  const el = $('#toast');
+  el.textContent = text;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+function autosize(el, max = 140) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, max) + 'px';
+}
+
+/* AI 답변의 간단한 마크다운(제목·목록·**굵게**)을 안전하게 DOM으로 변환 */
+function inline(parent, text) {
+  text.split(/(\*\*[^*]+\*\*)/g).forEach((part) => {
+    if (/^\*\*[^*]+\*\*$/.test(part)) parent.append(node('strong', '', part.slice(2, -2)));
+    else if (part) parent.append(document.createTextNode(part));
+  });
+}
+function renderRich(host, text) {
+  host.replaceChildren();
+  let list = null;
+  let para = null;
+  const reset = () => { list = null; para = null; };
+  String(text).replace(/\r/g, '').split('\n').forEach((raw) => {
+    const line = raw.trim();
+    if (!line) { reset(); return; }
+    let m;
+    if ((m = line.match(/^#{1,4}\s+(.*)$/))) {
+      reset();
+      const h = node('h4'); inline(h, m[1]); host.append(h);
+    } else if ((m = line.match(/^[-*•]\s+(.*)$/))) {
+      if (!list || list.tagName !== 'UL') { list = node('ul'); host.append(list); }
+      para = null;
+      const li = node('li'); inline(li, m[1]); list.append(li);
+    } else if ((m = line.match(/^(\d+)[.)]\s+(.*)$/))) {
+      if (!list || list.tagName !== 'OL') { list = node('ol'); list.start = Number(m[1]); host.append(list); }
+      para = null;
+      const li = node('li'); inline(li, m[2]); list.append(li);
+    } else {
+      list = null;
+      if (!para) { para = node('p'); host.append(para); } else para.append(document.createElement('br'));
+      inline(para, line);
+    }
+  });
+}
+
+/* 말풍선 (홈 채팅·후속 질문 공용) */
+function fillBubble(el, role, text) {
+  el.classList.remove('pending');
+  el.removeAttribute('aria-label');
+  el.replaceChildren();
+  if (role === 'lumi') { const rich = node('div', 'rich'); renderRich(rich, text); el.append(rich); }
+  else el.textContent = text;
+}
+function addMsg(log, role, text, { pending = false } = {}) {
+  const el = node('div', 'msg ' + role + (pending ? ' pending' : ''));
+  if (pending) {
+    const dots = node('span', 'dots');
+    dots.append(node('i'), node('i'), node('i'));
+    el.append(dots);
+    el.setAttribute('aria-label', '답변을 준비하고 있어요');
+  } else fillBubble(el, role, text);
+  log.append(el);
+  keepVisible(log, el);
+  return el;
+}
+function fillMsg(el, role, text) {
+  fillBubble(el, role, text);
+  keepVisible(el.parentElement, el);
+}
+function keepVisible(log, el) {
+  if (!log) return;
+  if (log.classList.contains('flow')) el.scrollIntoView({ block: 'end', behavior: 'smooth' });
+  else log.scrollTop = log.scrollHeight;
+}
+
+/* 하단 확인 시트 */
+function confirmSheet({ title, desc, ok = '확인' }) {
+  return new Promise((resolve) => {
+    const sheet = $('#sheet');
+    $('#sheetTitle').textContent = title;
+    $('#sheetDesc').textContent = desc;
+    $('#sheetOk').textContent = ok;
+    sheet.hidden = false;
+    $('#sheetCancel').focus();
+    const close = (value) => {
+      sheet.hidden = true;
+      $('#sheetOk').onclick = $('#sheetCancel').onclick = sheet.onclick = null;
+      document.removeEventListener('keydown', onKey);
+      resolve(value);
+    };
+    const onKey = (e) => { if (e.key === 'Escape') close(false); };
+    document.addEventListener('keydown', onKey);
+    $('#sheetOk').onclick = () => close(true);
+    $('#sheetCancel').onclick = () => close(false);
+    sheet.onclick = (e) => { if (e.target === sheet) close(false); };
+  });
+}
+
+/* ==========================================================
+   저장소 · 설정
+   ========================================================== */
+const KEYS = {
+  profile: 'mwoi_welcome_profile_v1',
+  settings: 'mwoi_settings_v1',
+  threads: 'mwoi_threads_v1',
+  oldHistory: 'mwoi_local_analysis_history_v1'
+};
+const store = {
+  get(key, fallback) { try { const v = localStorage.getItem(key); return v == null ? fallback : JSON.parse(v); } catch { return fallback; } },
+  set(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch { return false; } },
+  del(key) { try { localStorage.removeItem(key); } catch { /* 무시 */ } }
+};
+
+const DEFAULT_SETTINGS = {
+  theme: 'system',            // system | light | dark
+  fontScale: 'md',            // sm | md | lg
+  characterAnim: true,
+  skipWelcome: false,
+  saveHistory: true,
+  defaultRelationship: '친구',
+  answerLength: 'normal'      // short | normal | long
+};
+let settings = { ...DEFAULT_SETTINGS, ...(store.get(KEYS.settings, {}) || {}) };
+const FONT_SCALE = { sm: 0.92, md: 1, lg: 1.14 };
+const darkMQ = window.matchMedia?.('(prefers-color-scheme: dark)');
+
+function applyTheme() {
+  const theme = settings.theme === 'system' ? (darkMQ?.matches ? 'dark' : 'light') : settings.theme;
+  document.documentElement.dataset.theme = theme;
+  const meta = $('meta[name="theme-color"]');
+  if (meta) meta.content = theme === 'dark' ? '#17171c' : '#f2f4f6';
+}
+darkMQ?.addEventListener?.('change', () => { if (settings.theme === 'system') applyTheme(); });
+
+function bindAnimation(mv) {
+  mv.addEventListener('load', () => { if (!settings.characterAnim) mv.pause?.(); });
+}
+function applyCharacterAnimation() {
+  $$('model-viewer').forEach((mv) => {
+    try {
+      if (settings.characterAnim) { mv.setAttribute('autoplay', ''); mv.play?.(); }
+      else { mv.removeAttribute('autoplay'); mv.pause?.(); }
+    } catch { /* 모델이 아직 로드되기 전이면 load 이벤트에서 다시 적용 */ }
+  });
+}
+function syncSettingsUI() {
+  $$('[data-setting]').forEach((el) => {
+    const key = el.dataset.setting;
+    if (el.matches('input[type="checkbox"]')) el.checked = Boolean(settings[key]);
+    else $$('[data-value]', el).forEach((b) => {
+      const on = b.dataset.value === String(settings[key]);
+      b.classList.toggle('selected', on);
+      b.setAttribute('aria-checked', String(on));
+    });
+  });
+}
+function applySettings() {
+  applyTheme();
+  document.documentElement.style.setProperty('--fs', String(FONT_SCALE[settings.fontScale] || 1));
+  applyCharacterAnimation();
+  syncSettingsUI();
+}
+function setSetting(key, value) {
+  settings[key] = value;
+  store.set(KEYS.settings, settings);
+  applySettings();
+  if (key === 'defaultRelationship') applyDefaultRelationship();
+}
+document.addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-setting] [data-value]');
+  if (btn) setSetting(btn.closest('[data-setting]').dataset.setting, btn.dataset.value);
+});
+document.addEventListener('change', (e) => {
+  const el = e.target;
+  if (el.matches?.('input[type="checkbox"][data-setting]')) setSetting(el.dataset.setting, el.checked);
+});
+
+/* ==========================================================
+   프로필 · 아바타
+   ========================================================== */
+const DEFAULT_PERSONALITY = '따뜻하고 다정한 친구';
+const AVATARS = [
+  { id: 'moon', emoji: '🌙', bg: '#e8f3ff', label: '달' },
+  { id: 'star', emoji: '⭐', bg: '#fff4cc', label: '별' },
+  { id: 'rabbit', emoji: '🐰', bg: '#ffe8ee', label: '토끼' },
+  { id: 'cat', emoji: '🐱', bg: '#fff0e0', label: '고양이' },
+  { id: 'dog', emoji: '🐶', bg: '#f3eadf', label: '강아지' },
+  { id: 'fox', emoji: '🦊', bg: '#ffeede', label: '여우' },
+  { id: 'leaf', emoji: '🌿', bg: '#e5f8ef', label: '잎' },
+  { id: 'clover', emoji: '🍀', bg: '#e6f7ea', label: '클로버' },
+  { id: 'cloud', emoji: '☁️', bg: '#eaf1fa', label: '구름' },
+  { id: 'fire', emoji: '🔥', bg: '#ffe9e3', label: '불꽃' },
+  { id: 'peach', emoji: '🍑', bg: '#ffeaea', label: '복숭아' },
+  { id: 'music', emoji: '🎧', bg: '#efe9ff', label: '헤드폰' }
+];
+const DEFAULT_AVATAR = { type: 'preset', id: 'moon' };
+const SAFE_IMG = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
+
+let memoryProfile = null; // 저장소를 쓸 수 없을 때 이번 세션에만 사용
+const getProfile = () => store.get(KEYS.profile, null) || memoryProfile || {};
+function saveProfile(p) { memoryProfile = p; return store.set(KEYS.profile, p); }
+
+function renderAvatar(el, avatar) {
+  el.replaceChildren();
+  el.style.backgroundImage = '';
+  el.style.backgroundColor = '';
+  el.textContent = '';
+  if (avatar?.type === 'image' && SAFE_IMG.test(avatar.data || '')) {
+    el.style.backgroundImage = `url("${avatar.data}")`;
+    return;
+  }
+  const preset = AVATARS.find((a) => a.id === (avatar?.type === 'preset' ? avatar.id : 'moon')) || AVATARS[0];
+  el.style.backgroundColor = preset.bg;
+  el.textContent = preset.emoji;
+}
+
+// 받침 유무에 맞는 호격 조사 (민준아 / 캐릭터야)
+function vocative(name) {
+  const last = name.charCodeAt(name.length - 1);
+  if (last < 0xac00 || last > 0xd7a3) return '';
+  return (last - 0xac00) % 28 ? '아' : '야';
+}
+const characterNameOf = () => (getProfile().characterName || '').trim() || '캐릭터';
+
+const CHARACTER_MODELS = {
+  short: { src: '/models/short-hair-girl.glb', label: '단발 머리 소녀' },
+  tied: { src: '/models/tied-hair-girl.glb', label: '머리 묶은 소녀' }
+};
+function applySelectedCharacterModel(modelKey) {
+  const validKey = CHARACTER_MODELS[modelKey] ? modelKey : 'short';
+  const model = CHARACTER_MODELS[validKey];
+  const homeModel = $('#homeCharacter');
+  if (homeModel && homeModel.getAttribute('src') !== model.src) {
+    homeModel.setAttribute('src', model.src);
+    homeModel.setAttribute('alt', model.label + ' 3D 캐릭터');
+  }
+  const options = $('#characterModelOptions');
+  if (options) $$('[data-model]', options).forEach((button) => {
+    const active = button.dataset.model === validKey;
+    button.classList.toggle('selected', active);
+    button.setAttribute('aria-checked', String(active));
+  });
+}
+function applyProfile(p) {
+  const user = (p.userName || '').trim();
+  applySelectedCharacterModel(p.characterModel || 'short');
+  const character = (p.characterName || '').trim() || '캐릭터';
+  $('#characterName').textContent = character;
+  $('#homeChatTitle').textContent = `${character}에게 물어보기`;
+  $('#homeTitle').replaceChildren(
+    user ? `${user}${vocative(user)}, 무슨 일이 있었어?` : '무슨 일이 있었어?',
+    document.createElement('br'),
+    '내가 같이 들어줄게.'
+  );
+  $('#profileName').textContent = user ? `반가워, ${user}!` : '반가워, 오늘도!';
+  $('#profileCharacter').textContent = `${character} · ${p.personality || DEFAULT_PERSONALITY}`;
+  $$('[data-user-label]').forEach((el) => { el.textContent = user || '나'; });
+  $$('[data-avatar]').forEach((el) => renderAvatar(el, p.avatar));
+}
+
+/* ==========================================================
+   화면 전환
+   ========================================================== */
+// 서브 화면 → 돌아갈 기본 화면 (탭 강조에도 사용)
+const SUB = { profileEdit: 'profile', appSettings: 'profile', interpretSettings: 'interpret', room: 'interpret' };
+const navStack = [];
+let currentScreen = 'home';
+
+function closeMenu() {
+  const pop = $('#menuPop');
+  if (pop.hidden) return;
+  pop.hidden = true;
+  $('#menuBtn').setAttribute('aria-expanded', 'false');
+}
+function toggleMenu() {
+  const pop = $('#menuPop');
+  pop.hidden = !pop.hidden;
+  $('#menuBtn').setAttribute('aria-expanded', String(!pop.hidden));
+}
+
+function show(id) {
+  $$('.screen').forEach((s) => s.classList.toggle('active', s.id === id));
+  $$('.tab').forEach((t) => t.classList.toggle('active', t.dataset.go === (SUB[id] || id)));
+  document.body.dataset.screen = id;
+  document.body.classList.toggle('is-sub', id in SUB);
+  currentScreen = id;
+  closeMenu();
+  window.scrollTo({ top: 0 });
+  if (id === 'profileEdit') loadProfileEdit();
+  if (id === 'appSettings' || id === 'interpretSettings') syncSettingsUI();
+  if (id === 'profile' || id === 'interpretSettings') updateCounts();
+}
+function go(id) {
+  if (id in SUB) { if (currentScreen !== id) navStack.push(currentScreen); }
+  else navStack.length = 0;
+  show(id);
+}
+function back() {
+  const prev = navStack.pop() || SUB[currentScreen] || 'home';
+  show(prev);
+  if (prev === 'interpret' && historyView === 'history') renderRooms();
+}
+$$('[data-go]').forEach((b) => b.addEventListener('click', () => go(b.dataset.go)));
+$$('[data-back]').forEach((b) => b.addEventListener('click', back));
+$('#menuBtn').addEventListener('click', (e) => { e.stopPropagation(); toggleMenu(); });
+document.addEventListener('click', (e) => { if (!e.target.closest('#menuPop, #menuBtn')) closeMenu(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenu(); });
+
+/* 해석 탭 안의 두 보기: 새 해석 / 해석 내역 */
+let historyView = 'new';
+function setView(view) {
+  historyView = view;
+  $('#viewNew').hidden = view !== 'new';
+  $('#viewHistory').hidden = view !== 'history';
+  $$('.seg-tab').forEach((t) => {
+    const on = t.dataset.view === view;
+    t.classList.toggle('active', on);
+    t.setAttribute('aria-selected', String(on));
+  });
+  if (view === 'history') renderRooms();
+  else { listEdit = false; }
+}
+function openHistory() { go('interpret'); setView('history'); }
+$$('.seg-tab').forEach((t) => t.addEventListener('click', () => setView(t.dataset.view)));
+$$('[data-open-history]').forEach((b) => b.addEventListener('click', openHistory));
+$('#openHistoryFromSettings').addEventListener('click', openHistory);
+$('.cta').addEventListener('click', () => setView('new'));
+
+/* ==========================================================
+   선택 바 (항상 가로 스크롤) — 드래그, 좌우 페이드, 선택 항목 보이기
+   ========================================================== */
+function enhanceRow(row) {
+  const update = () => {
+    const max = row.scrollWidth - row.clientWidth;
+    row.style.setProperty('--ml', row.scrollLeft > 2 ? '28px' : '0px');
+    row.style.setProperty('--mr', row.scrollLeft < max - 2 ? '28px' : '0px');
+  };
+  row.addEventListener('scroll', update, { passive: true });
+  window.addEventListener('resize', update);
+  if (window.ResizeObserver) new ResizeObserver(update).observe(row);
+  if (window.MutationObserver) new MutationObserver(update).observe(row, { childList: true }); // 나중에 칩이 추가돼도 페이드 갱신
+  update();
+
+  // 마우스로 끌어서 스크롤
+  let down = false, moved = false, startX = 0, startLeft = 0;
+  row.addEventListener('pointerdown', (e) => {
+    if (e.pointerType !== 'mouse' || e.button !== 0) return;
+    down = true; moved = false; startX = e.clientX; startLeft = row.scrollLeft;
+  });
+  window.addEventListener('pointermove', (e) => {
+    if (!down) return;
+    const dx = e.clientX - startX;
+    if (!moved && Math.abs(dx) > 5) { moved = true; row.classList.add('dragging'); }
+    if (moved) row.scrollLeft = startLeft - dx;
+  });
+  window.addEventListener('pointerup', () => {
+    if (!down) return;
+    down = false;
+    setTimeout(() => row.classList.remove('dragging'), 0);
+  });
+  row.addEventListener('click', (e) => {
+    if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; }
+  }, true);
+}
+$$('.chip-row').forEach(enhanceRow);
+
+function selectChip(group, chip) {
+  $$('.chip', group).forEach((c) => {
+    const on = c === chip;
+    c.classList.toggle('selected', on);
+    c.setAttribute('aria-checked', String(on));
+  });
+  chip?.scrollIntoView?.({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+}
+$$('[data-group]').forEach((group) => group.addEventListener('click', (e) => {
+  const chip = e.target.closest('.chip');
+  if (chip) selectChip(group, chip);
+}));
+const selected = (group) => $(`[data-group="${group}"] .chip.selected`)?.textContent.trim() || '';
+function applyDefaultRelationship() {
+  const group = $('[data-group="relationship"]');
+  const chip = $$('.chip', group).find((c) => c.textContent.trim() === settings.defaultRelationship);
+  if (chip) selectChip(group, chip);
+}
+
+/* ==========================================================
+   해석 입력
+   ========================================================== */
+const conversation = $('#conversation');
+function updateCount() {
+  $('#charCount').textContent = conversation.value.length.toLocaleString() + ' / 12,000';
+  autosize(conversation, 360);
+}
+conversation.addEventListener('input', updateCount);
+
+$$('.quick').forEach((b) => b.addEventListener('click', () => {
+  conversation.value = b.dataset.prompt;
+  updateCount();
+  go('interpret');
+  setView('new');
+}));
+
+/* 홈: 캐릭터 */
+const greetings = ['오늘 마음에 걸리는 말이 있었어?', '서두르지 않아도 괜찮아. 같이 생각해 보자.', '네 마음부터 천천히 살펴볼까?', '헤헤, 나 여기 있어! 이야기해 줘.'];
+let greetIndex = 0;
+$('#homeCharacter').addEventListener('click', () => {
+  greetIndex = (greetIndex + 1) % greetings.length;
+  $('#bubbleText').textContent = greetings[greetIndex];
+  if (settings.characterAnim) $('#homeCharacter').animationName = 'FunnyDancing_02';
+});
+
+/* ==========================================================
+   서버 연결 · AI 호출
+   ========================================================== */
+const apiStatus = $('#apiStatus');
+function setApiStatus(text, kind = '') {
+  apiStatus.textContent = text || '';
+  apiStatus.className = 'banner' + (kind ? ' ' + kind : '');
+  apiStatus.hidden = !text;
+}
+async function checkApi() {
+  try {
+    const r = await fetch('/api/health', { cache: 'no-store' });
+    const d = await r.json();
+    $('#aiModel').textContent = d.model || '확인할 수 없어요';
+    if (d.ok && d.configured) setApiStatus('');
+    else setApiStatus('서버는 실행 중이에요. .env의 HyperCLOVA X API 키 설정을 확인해 주세요.', 'error');
+  } catch {
+    $('#aiModel').textContent = '서버에 연결할 수 없어요';
+    setApiStatus('서버에 연결할 수 없어요. npm start 후 localhost 주소로 접속해 주세요.', 'error');
+  }
+}
+
+// 서버가 시스템 프롬프트에 반영할 캐릭터 설정 (성격은 서버에서 허용 목록으로 검증)
+function personaPayload() {
+  const p = getProfile();
+  return { userName: p.userName || '', characterName: p.characterName || '', personality: p.personality || '' };
+}
+const isDesktop = () => Boolean(window.matchMedia?.('(min-width:1024px)').matches);
+
+const chatbotUserId = (() => {
+  try {
+    let id = sessionStorage.getItem('mwoi_clova_user_id');
+    if (!id) {
+      id = 'mwoi_' + (crypto.randomUUID ? crypto.randomUUID().replaceAll('-', '') : Math.random().toString(36).slice(2) + Date.now().toString(36));
+      sessionStorage.setItem('mwoi_clova_user_id', id);
+    }
+    return id;
+  } catch {
+    return 'mwoi_' + Math.random().toString(36).slice(2) + Date.now().toString(36);
+  }
+})();
+
+async function postAI(messages) {
+  const clean = (Array.isArray(messages) ? messages : [])
+    .filter((m) => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string' && m.content.trim())
+    .map((m) => ({ role: m.role, content: m.content.trim() }));
+  // 길어져도 첫 메시지(해석 요청 원문)는 유지하고 나머지는 최근 9개만 전달
+  const recent = clean.length > 10 ? [clean[0], ...clean.slice(-9)] : clean;
+  if (!recent.some((m) => m.role === 'user')) throw new Error('전달할 질문이 없어요.');
+  const response = await fetch('/api/ai', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ messages: recent, userId: chatbotUserId, persona: personaPayload() })
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.error || data.upstreamMessage || 'AI 요청에 실패했어요.');
+  const answer = data.text ?? data.answer ?? data.message;
+  if (typeof answer !== 'string' || !answer.trim()) throw new Error('HyperCLOVA X에서 답변 내용이 오지 않았어요.');
+  return { ...data, text: answer.trim() };
+}
+
+/* ==========================================================
+   해석 내역 데이터 (카톡방처럼 "방" 하나 = 해석 하나 + 이어진 질문들)
+   thread = { id, created, updated, relationship, mood, focus,
+              original, prompt, messages:[{role, content, ts}] }
+   ========================================================== */
+let threads = [];
+const MAX_THREADS = 30;
+
+function persistThreads() {
+  if (!store.set(KEYS.threads, threads)) toast('기기 저장 공간이 부족해요. 오래된 해석을 삭제해 주세요.');
+  updateCounts();
+}
+function loadThreads() {
+  const list = store.get(KEYS.threads, []);
+  threads = Array.isArray(list) ? list.filter((t) => t && t.id && Array.isArray(t.messages)) : [];
+
+  // 이전 버전(해석 기록)을 새 구조로 옮김
+  const old = store.get(KEYS.oldHistory, null);
+  if (Array.isArray(old) && old.length) {
+    old.forEach((row) => {
+      const prompt = String(row.prompt || '');
+      const pick = (label) => (prompt.match(new RegExp(label + ':\\s*(.+)')) || [])[1]?.trim() || '';
+      const ts = Number(row.id) || Date.now();
+      threads.push({
+        id: 'm' + ts,
+        created: ts,
+        updated: ts,
+        relationship: pick('관계'),
+        mood: pick('사용자 마음 상태'),
+        focus: pick('가장 궁금한 점'),
+        original: prompt.split('대화 원문:\n')[1] ?? prompt,
+        prompt,
+        messages: [{ role: 'assistant', content: String(row.answer || ''), ts }]
+      });
+    });
+    store.del(KEYS.oldHistory);
+  }
+  threads.sort((a, b) => b.updated - a.updated);
+  threads = threads.slice(0, MAX_THREADS);
+  if (old?.length) persistThreads();
+  updateCounts();
+}
+function upsertThread(t) {
+  const i = threads.findIndex((x) => x.id === t.id);
+  if (i >= 0) threads[i] = t; else threads.unshift(t);
+  threads.sort((a, b) => b.updated - a.updated);
+  threads = threads.slice(0, MAX_THREADS);
+  persistThreads();
+}
+// 저장 설정이 꺼져 있어도, 이미 저장된 방은 계속 갱신
+function persistIfNeeded(t) {
+  if (settings.saveHistory || threads.some((x) => x.id === t.id)) upsertThread(t);
+}
+function removeThread(id) {
+  threads = threads.filter((t) => t.id !== id);
+  persistThreads();
+  if (currentThread?.id === id) {
+    currentThread = null;
+    $('#result').classList.remove('show');
+    $('#followup').classList.remove('show');
+  }
+}
+function newThread({ original, prompt, answer }) {
+  const now = Date.now();
+  return {
+    id: 't' + now.toString(36) + Math.random().toString(36).slice(2, 6),
+    created: now,
+    updated: now,
+    relationship: selected('relationship'),
+    mood: selected('mood'),
+    focus: selected('focus'),
+    original: original.slice(0, 12000),
+    prompt: prompt.slice(0, 12500),
+    messages: [{ role: 'assistant', content: answer.slice(0, 5000), ts: now }]
+  };
+}
+// AI에게 보낼 맥락: 첫 해석 요청 + 이어진 대화 (+ 새 질문)
+function threadContext(t, extra) {
+  const msgs = [{ role: 'user', content: t.prompt }, ...t.messages.map((m) => ({ role: m.role, content: m.content }))];
+  if (extra) msgs.push({ role: 'user', content: extra });
+  return msgs;
+}
+function pushExchange(t, question, answer) {
+  const now = Date.now();
+  t.messages.push({ role: 'user', content: question.slice(0, 1000), ts: now }, { role: 'assistant', content: answer.slice(0, 5000), ts: now });
+  if (t.messages.length > 40) t.messages = t.messages.slice(-40);
+  t.updated = now;
+}
+function updateCounts() {
+  const n = threads.length;
+  const badge = $('#historyCount');
+  badge.textContent = n > 99 ? '99+' : String(n);
+  badge.hidden = !n;
+  $('#profileHistoryCount').textContent = `${n}개`;
+  $('#settingsHistoryCount').textContent = `${n}개`;
+}
+
+/* ==========================================================
+   새 해석
+   ========================================================== */
+let currentThread = null;
+const analyzeBtn = $('#analyze');
+const analyzeLabel = $('#analyzeLabel');
+const LENGTH_HINT = {
+  short: '핵심만 5문장 이내로 간단하게 정리해 줘.',
+  normal: '',
+  long: '가능한 해석과 그 근거, 상황별 답장 예시까지 자세하게 설명해 줘.'
+};
+
+function setBusy(busy) {
+  analyzeBtn.disabled = busy;
+  analyzeBtn.classList.toggle('busy', busy);
+  $('#followSend').disabled = busy;
+}
+function buildInitialPrompt() {
+  const extra = LENGTH_HINT[settings.answerLength];
+  return `아래 대화를 한국어로 분석해 줘.\n관계: ${selected('relationship')}\n사용자 마음 상태: ${selected('mood')}\n가장 궁금한 점: ${selected('focus')}${extra ? `\n답변 방식: ${extra}` : ''}\n대화 원문:\n${conversation.value.trim()}`;
+}
+
+analyzeBtn.addEventListener('click', async () => {
+  const value = conversation.value.trim();
+  if (!value) { toast('대화 내용을 먼저 적어 줘.'); conversation.focus(); return; }
+
+  const prompt = buildInitialPrompt();
+  analyzeLabel.textContent = '캐릭터가 살펴보는 중…';
+  setBusy(true);
+  setApiStatus('');
+  try {
+    const data = await postAI([{ role: 'user', content: prompt }]);
+    renderRich($('#resultBody'), data.text);
+    currentThread = newThread({ original: value, prompt, answer: data.text });
+    if (settings.saveHistory) upsertThread(currentThread);
+    $('#result').classList.add('show');
+    $('#followup').classList.add('show');
+    $('#chatLog').replaceChildren();
+    if (!isDesktop()) $('#result').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } catch (err) {
+    setApiStatus(err.message, 'error');
+    toast(err.message);
+  } finally {
+    analyzeLabel.textContent = '다시 해석하기';
+    setBusy(false);
+  }
+});
+
+/* 후속 질문 (결과 아래) */
+const followInput = $('#followInput');
+async function sendFollowup() {
+  const q = followInput.value.trim();
+  if (!q || !currentThread) return;
+  followInput.value = '';
+  autosize(followInput);
+  const log = $('#chatLog');
+  const thread = currentThread;
+  addMsg(log, 'user', q);
+  const pending = addMsg(log, 'lumi', '', { pending: true });
+  setBusy(true);
+  try {
+    const data = await postAI(threadContext(thread, q));
+    fillMsg(pending, 'lumi', data.text);
+    pushExchange(thread, q, data.text);
+    persistIfNeeded(thread);
+  } catch (err) {
+    fillMsg(pending, 'lumi', err.message);
+    followInput.value = q;
+    autosize(followInput);
+  } finally {
+    setBusy(false);
+    log.scrollTop = log.scrollHeight;
+  }
+}
+$('#followSend').addEventListener('click', sendFollowup);
+followInput.addEventListener('input', () => autosize(followInput));
+followInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); sendFollowup(); }
+});
+$$('[data-follow]').forEach((b) => b.addEventListener('click', () => { followInput.value = b.dataset.follow; sendFollowup(); }));
+
+/* ==========================================================
+   홈 채팅 (하단 고정 입력 바)
+   ========================================================== */
+const homeChatInput = $('#homeChatInput');
+const homeChatSend = $('#homeChatSend');
+const homeChatLog = $('#homeChatLog');
+const homeChatStatus = $('#homeChatStatus');
+const homeConversationHistory = [];
+
+async function sendHomeChat() {
+  const value = homeChatInput.value.trim();
+  if (!value) { homeChatInput.focus(); return; }
+  homeChatInput.value = '';
+  autosize(homeChatInput);
+  homeChatSend.disabled = true;
+  homeChatStatus.className = 'status';
+  homeChatStatus.textContent = '';
+
+  addMsg(homeChatLog, 'user', value);
+  const pending = addMsg(homeChatLog, 'lumi', '', { pending: true });
+  $('#bubbleText').textContent = '네 이야기를 듣고 있어. 잠시만 기다려 줘!';
+  const mv = $('#homeCharacter');
+  if (mv && settings.characterAnim) mv.animationName = 'Personalized_Gesture';
+
+  try {
+    const data = await postAI([...homeConversationHistory, { role: 'user', content: value }]);
+    fillMsg(pending, 'lumi', data.text || '답변을 받았지만 내용이 비어 있어. 다시 한 번 물어봐 줘.');
+    homeConversationHistory.push({ role: 'user', content: value }, { role: 'assistant', content: data.text || '' });
+    if (homeConversationHistory.length > 12) homeConversationHistory.splice(0, homeConversationHistory.length - 12);
+    $('#bubbleText').textContent = '이야기해 줘서 고마워. 더 궁금한 것도 물어봐!';
+    if (mv && settings.characterAnim) mv.animationName = 'FunnyDancing_02';
+  } catch (err) {
+    fillMsg(pending, 'lumi', '답변을 가져오지 못했어. ' + err.message);
+    homeChatStatus.className = 'status error';
+    homeChatStatus.textContent = '연결 상태를 확인하고 다시 보내 줘.';
+    homeChatInput.value = value;
+    autosize(homeChatInput);
+  } finally {
+    homeChatSend.disabled = false;
+    homeChatInput.focus({ preventScroll: true });
+  }
+}
+homeChatSend.addEventListener('click', sendHomeChat);
+homeChatInput.addEventListener('input', () => autosize(homeChatInput));
+homeChatInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); sendHomeChat(); }
+});
+
+/* ==========================================================
+   이미지 OCR (기기 안에서만 처리)
+   ========================================================== */
+const imageInput = $('#chatImage');
+const imagePreview = $('#imagePreview');
+const ocrRow = $('#ocrRow');
+const ocrStatus = $('#ocrStatus');
+let selectedImageUrl = null;
+
+imageInput.addEventListener('change', async () => {
+  const file = imageInput.files?.[0];
+  if (!file) return;
+  if (!file.type.startsWith('image/')) { toast('이미지 파일만 선택할 수 있어.'); imageInput.value = ''; return; }
+  if (file.size > 12 * 1024 * 1024) { toast('이미지는 12MB 이하로 선택해 줘.'); imageInput.value = ''; return; }
+
+  if (selectedImageUrl) URL.revokeObjectURL(selectedImageUrl);
+  selectedImageUrl = URL.createObjectURL(file);
+  imagePreview.src = selectedImageUrl;
+  ocrRow.hidden = false;
+  ocrStatus.textContent = '이미지에서 글자를 읽는 중이야…';
+
+  try {
+    if (!window.Tesseract) {
+      await new Promise((resolve, reject) => {
+        const sc = document.createElement('script');
+        sc.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+        sc.onload = resolve;
+        sc.onerror = () => reject(new Error('글자 인식 모듈을 불러오지 못했어. 인터넷 연결을 확인해 줘.'));
+        document.head.append(sc);
+      });
+    }
+    const result = await Tesseract.recognize(file, 'kor+eng', {
+      logger: (m) => {
+        if (m.status === 'recognizing text') ocrStatus.textContent = '글자 인식 중… ' + Math.round((m.progress || 0) * 100) + '%';
+      }
+    });
+    const extracted = (result.data.text || '').trim();
+    if (!extracted) { ocrStatus.textContent = '글자를 찾지 못했어. 더 선명한 이미지를 선택해 줘.'; return; }
+    const current = conversation.value.trim();
+    conversation.value = (current ? current + '\n\n' : '') + extracted;
+    updateCount();
+    ocrStatus.textContent = '글자를 가져왔어. 내용을 확인하고 해석해 줘.';
+    toast('이미지 속 대화를 텍스트로 가져왔어.');
+  } catch (err) {
+    ocrStatus.textContent = err.message || '이미지 글자 인식에 실패했어.';
+  } finally {
+    imageInput.value = ''; // 같은 파일을 다시 골라도 동작하도록
+  }
+});
+
+/* ==========================================================
+   해석 내역 (카톡방 목록)
+   ========================================================== */
+const REL_ICON = {
+  '친구': ['🙂', '#e8f3ff'],
+  '썸·연인': ['💌', '#ffe8ee'],
+  '가족': ['🏠', '#fff3e0'],
+  '직장 동료': ['💼', '#eaf1fa'],
+  '선후배': ['🎓', '#efe9ff'],
+  '잘 모르겠어': ['💬', '#e5f8ef'],
+  default: ['💬', '#e5f8ef']
+};
+let listEdit = false;
+let searchQuery = '';
+
+const sameDay = (a, b) => a.toDateString() === b.toDateString();
+const clockLabel = (ts) => new Date(ts).toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit' });
+function listTimeLabel(ts) {
+  const d = new Date(ts), now = new Date();
+  if (sameDay(d, now)) return clockLabel(ts);
+  const y = new Date(now); y.setDate(now.getDate() - 1);
+  if (sameDay(d, y)) return '어제';
+  if (d.getFullYear() === now.getFullYear()) return `${d.getMonth() + 1}월 ${d.getDate()}일`;
+  return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
+}
+const dateLabel = (ts) => new Date(ts).toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' });
+const plain = (text) => String(text).replace(/[#*>`]/g, '').replace(/^\s*[-•]\s+/gm, '').replace(/\s+/g, ' ').trim();
+const threadTitle = (t) => plain(t.original).slice(0, 40) || '해석 대화';
+
+function roomRow(t) {
+  const wrap = node('div', 'room-wrap');
+
+  const del = node('button', 'room-del');
+  del.type = 'button';
+  del.setAttribute('aria-label', '이 해석 삭제');
+  del.append(svgIcon('M5 12h14'));
+  del.addEventListener('click', (e) => { e.stopPropagation(); askDeleteThread(t.id); });
+
+  const btn = node('button', 'room');
+  btn.type = 'button';
+  btn.dataset.id = t.id;
+  const [emoji, bg] = REL_ICON[t.relationship] || REL_ICON.default;
+  const avatar = node('span', 'room-avatar', emoji);
+  avatar.style.background = bg;
+
+  const body = node('span', 'room-body');
+  const top = node('span', 'room-top');
+  top.append(node('span', 'room-title', threadTitle(t)), node('span', 'room-time', listTimeLabel(t.updated)));
+  const preview = node('span', 'room-preview');
+  if (t.relationship) preview.append(node('span', 'room-rel', t.relationship));
+  const last = t.messages[t.messages.length - 1];
+  preview.append(node('span', '', plain(last?.content || '').slice(0, 80)));
+  body.append(top, preview);
+
+  btn.append(avatar, body);
+  btn.addEventListener('click', () => { if (!listEdit) openRoom(t.id); });
+  wrap.append(del, btn);
+  return wrap;
+}
+
+function renderRooms() {
+  const host = $('#roomList');
+  host.replaceChildren();
+  updateCounts();
+
+  const q = searchQuery.trim().toLowerCase();
+  const rows = q
+    ? threads.filter((t) => [t.original, t.relationship, ...t.messages.map((m) => m.content)].join('\n').toLowerCase().includes(q))
+    : threads;
+
+  const has = threads.length > 0;
+  $('#historySearch').closest('.search').hidden = !has;
+  $('#listHead').hidden = !has;
+  $('#historyTotal').textContent = q ? `검색 결과 ${rows.length}` : `전체 ${threads.length}`;
+  $('#historyEdit').textContent = listEdit ? '완료' : '편집';
+
+  const empty = $('#historyEmpty');
+  empty.hidden = rows.length > 0;
+  if (!has) {
+    $('#historyEmptyTitle').textContent = '아직 해석 내역이 없어요';
+    $('#historyEmptyDesc').textContent = '마음에 걸리는 대화를 해석하면 여기에 쌓여요.';
+    $('#historyStart').hidden = false;
+  } else if (!rows.length) {
+    $('#historyEmptyTitle').textContent = '검색 결과가 없어요';
+    $('#historyEmptyDesc').textContent = '다른 단어로 찾아볼까?';
+    $('#historyStart').hidden = true;
+  }
+
+  host.classList.toggle('editing', listEdit);
+  rows.forEach((t) => host.append(roomRow(t)));
+}
+$('#historySearch').addEventListener('input', (e) => { searchQuery = e.target.value; renderRooms(); });
+$('#historyEdit').addEventListener('click', () => { listEdit = !listEdit; renderRooms(); });
+$('#historyStart').addEventListener('click', () => setView('new'));
+
+async function askDeleteThread(id) {
+  const ok = await confirmSheet({ title: '이 해석을 삭제할까요?', desc: '대화 내용이 이 기기에서 지워져요. 되돌릴 수 없어요.', ok: '삭제' });
+  if (!ok) return false;
+  removeThread(id);
+  renderRooms();
+  toast('해석을 삭제했어.');
+  return true;
+}
+async function clearAllThreads() {
+  const ok = await confirmSheet({ title: '해석 내역을 모두 삭제할까요?', desc: '이 기기에 저장된 해석 대화가 모두 지워져요. 되돌릴 수 없어요.', ok: '모두 삭제' });
+  if (!ok) return;
+  threads = [];
+  store.del(KEYS.threads);
+  currentThread = null;
+  $('#result').classList.remove('show');
+  $('#followup').classList.remove('show');
+  listEdit = false;
+  updateCounts();
+  renderRooms();
+  toast('해석 내역을 삭제했어.');
+}
+$('#clearHistoryApp').addEventListener('click', clearAllThreads);
+$('#clearHistorySettings').addEventListener('click', clearAllThreads);
+
+/* ---------- 해석 대화방 ---------- */
+let roomThread = null;
+let roomBusy = false;
+const roomLog = $('#roomLog');
+const roomInput = $('#roomInput');
+const roomSend = $('#roomSend');
+
+function scrollToBottom(smooth = true) {
+  window.scrollTo({ top: document.documentElement.scrollHeight, behavior: smooth ? 'smooth' : 'auto' });
+}
+function dividerIfNeeded(ts) {
+  const day = new Date(ts).toDateString();
+  if (roomLog.dataset.lastDay === day) return;
+  roomLog.dataset.lastDay = day;
+  roomLog.append(node('div', 'date-divider', dateLabel(ts)));
+}
+// 대화방 말풍선 한 줄 (사용자: 오른쪽, 캐릭터: 왼쪽 + 아바타 + 시간)
+function bubbleRow({ role, text, ts, meta, pending = false }) {
+  const row = node('div', 'bubble-row ' + role);
+  const msg = node('div', 'msg ' + role + (pending ? ' pending' : ''));
+  const time = node('time', '', pending ? '' : clockLabel(ts));
+  if (pending) {
+    const dots = node('span', 'dots');
+    dots.append(node('i'), node('i'), node('i'));
+    msg.append(dots);
+  } else if (role === 'lumi') {
+    fillBubble(msg, 'lumi', text);
+  } else {
+    msg.append(document.createTextNode(text));
+    if (meta) msg.append(node('span', 'msg-meta', meta));
+  }
+  if (role === 'user') {
+    row.append(time, msg);
+  } else {
+    const col = node('div', 'bubble-col');
+    const line = node('div', 'bubble-line');
+    line.append(msg, time);
+    col.append(node('span', 'bubble-name', characterNameOf()), line);
+    row.append(node('div', 'mini-avatar', '🌙'), col);
+  }
+  roomLog.append(row);
+  return { row, msg, time };
+}
+function renderRoom() {
+  const t = roomThread;
+  $('#roomTitle').textContent = threadTitle(t);
+  roomLog.replaceChildren();
+  delete roomLog.dataset.lastDay;
+  dividerIfNeeded(t.created);
+  bubbleRow({ role: 'user', text: t.original, ts: t.created, meta: [t.relationship, t.mood, t.focus].filter(Boolean).join(' · ') });
+  t.messages.forEach((m) => {
+    dividerIfNeeded(m.ts);
+    bubbleRow({ role: m.role === 'assistant' ? 'lumi' : 'user', text: m.content, ts: m.ts });
+  });
+}
+function openRoom(id) {
+  const t = threads.find((x) => x.id === id);
+  if (!t) return;
+  roomThread = t;
+  go('room');
+  renderRoom();
+  roomInput.value = '';
+  autosize(roomInput);
+  requestAnimationFrame(() => scrollToBottom(false));
+}
+
+async function sendRoom(question) {
+  const q = (question ?? roomInput.value).trim();
+  const t = roomThread;
+  if (!q || !t || roomBusy) return;
+  roomBusy = true;
+  roomSend.disabled = true;
+  roomInput.value = '';
+  autosize(roomInput);
+
+  const now = Date.now();
+  dividerIfNeeded(now);
+  const mine = bubbleRow({ role: 'user', text: q, ts: now });
+  const reply = bubbleRow({ role: 'lumi', text: '', ts: now, pending: true });
+  scrollToBottom();
+  try {
+    const data = await postAI(threadContext(t, q));
+    fillBubble(reply.msg, 'lumi', data.text);
+    reply.time.textContent = clockLabel(Date.now());
+    pushExchange(t, q, data.text);
+    persistIfNeeded(t);
+  } catch (err) {
+    mine.row.remove(); // 실패한 질문은 입력창으로 되돌림
+    fillBubble(reply.msg, 'lumi', err.message);
+    roomInput.value = q;
+    autosize(roomInput);
+  } finally {
+    roomBusy = false;
+    roomSend.disabled = false;
+    scrollToBottom();
+  }
+}
+roomSend.addEventListener('click', () => sendRoom());
+roomInput.addEventListener('input', () => autosize(roomInput));
+roomInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); sendRoom(); }
+});
+$$('[data-room-follow]').forEach((b) => b.addEventListener('click', () => sendRoom(b.dataset.roomFollow)));
+$('#roomDelete').addEventListener('click', async () => {
+  if (roomThread && await askDeleteThread(roomThread.id)) { roomThread = null; back(); }
+});
+
+/* ==========================================================
+   프로필 설정
+   ========================================================== */
+let draftAvatar = DEFAULT_AVATAR;
+let draftPersonality = DEFAULT_PERSONALITY;
+
+function updateEditAvatar() {
+  renderAvatar($('#editAvatar'), draftAvatar);
+  $$('.avatar-opt').forEach((b) => {
+    const on = draftAvatar.type === 'preset' && draftAvatar.id === b.dataset.id;
+    b.classList.toggle('selected', on);
+    b.setAttribute('aria-checked', String(on));
+  });
+}
+function buildAvatarPresets() {
+  const host = $('#avatarPresets');
+  AVATARS.forEach((a) => {
+    const b = node('button', 'avatar-opt', a.emoji);
+    b.type = 'button';
+    b.dataset.id = a.id;
+    b.style.background = a.bg;
+    b.setAttribute('role', 'radio');
+    b.setAttribute('aria-label', a.label);
+    host.append(b);
+  });
+  host.addEventListener('click', (e) => {
+    const b = e.target.closest('.avatar-opt');
+    if (!b) return;
+    draftAvatar = { type: 'preset', id: b.dataset.id };
+    updateEditAvatar();
+  });
+}
+function loadProfileEdit() {
+  const p = getProfile();
+  $('#editUserName').value = p.userName || '';
+  $('#editCharName').value = p.characterName || '캐릭터';
+  draftPersonality = p.personality || DEFAULT_PERSONALITY;
+  draftAvatar = p.avatar || DEFAULT_AVATAR;
+  const group = $('#editPersonality');
+  selectChip(group, $$('.chip', group).find((c) => c.dataset.personality === draftPersonality));
+  updateEditAvatar();
+}
+$('#editPersonality').addEventListener('click', (e) => {
+  const chip = e.target.closest('.chip');
+  if (!chip) return;
+  draftPersonality = chip.dataset.personality;
+  selectChip($('#editPersonality'), chip);
+});
+
+// 앨범에서 고른 사진은 정사각형으로 잘라 256px로 줄여서 저장
+function fileToAvatar(file) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const size = 256;
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = size;
+      const side = Math.min(img.width, img.height);
+      canvas.getContext('2d').drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, size, size);
+      URL.revokeObjectURL(url);
+      resolve(canvas.toDataURL('image/jpeg', 0.86));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('이미지를 불러오지 못했어.')); };
+    img.src = url;
+  });
+}
+$('#avatarFile').addEventListener('change', async (e) => {
+  const file = e.target.files?.[0];
+  e.target.value = '';
+  if (!file) return;
+  if (!file.type.startsWith('image/')) { toast('이미지 파일만 선택할 수 있어.'); return; }
+  if (file.size > 15 * 1024 * 1024) { toast('이미지는 15MB 이하로 선택해 줘.'); return; }
+  try {
+    draftAvatar = { type: 'image', data: await fileToAvatar(file) };
+    updateEditAvatar();
+  } catch (err) { toast(err.message); }
+});
+$('#avatarReset').addEventListener('click', () => { draftAvatar = DEFAULT_AVATAR; updateEditAvatar(); });
+
+$('#saveProfile').addEventListener('click', () => {
+  const p = {
+    ...getProfile(),
+    userName: $('#editUserName').value.trim().slice(0, 16),
+    characterName: ($('#editCharName').value.trim() || '캐릭터').slice(0, 12),
+    personality: draftPersonality,
+    avatar: draftAvatar
+  };
+  const saved = saveProfile(p);
+  applyProfile(p);
+  toast(saved ? '프로필을 저장했어.' : '저장 공간이 부족해서 이번에만 적용돼.');
+  back();
+});
+
+/* 앱 데이터 초기화 */
+$('#resetAll').addEventListener('click', async () => {
+  const ok = await confirmSheet({ title: '앱 데이터를 초기화할까요?', desc: '프로필, 설정, 해석 내역이 이 기기에서 모두 지워져요. 되돌릴 수 없어요.', ok: '초기화' });
+  if (!ok) return;
+  try {
+    Object.keys(localStorage).filter((k) => k.startsWith('mwoi_')).forEach((k) => localStorage.removeItem(k));
+    Object.keys(sessionStorage).filter((k) => k.startsWith('mwoi_')).forEach((k) => sessionStorage.removeItem(k));
+  } catch { /* 무시 */ }
+  try { location.reload(); } catch { /* 무시 */ }
+});
+
+/* ==========================================================
+   첫 실행: 시작 → 이름·캐릭터 설정 → 홈
+   ========================================================== */
+(function onboarding() {
+  const welcome = $('#welcomeScreen');
+  const setup = $('#setupScreen');
+  const userInput = $('#userNameInput');
+  const charInput = $('#characterNameInput');
+  const options = $$('.personality-option');
+  let selectedPersonality = DEFAULT_PERSONALITY;
+
+  let selectedCharacterModel = getProfile().characterModel || 'short';
+  const modelOptions = $('#characterModelOptions');
+  $$('[data-model]', modelOptions).forEach((button) => {
+    button.addEventListener('click', () => {
+      selectedCharacterModel = button.dataset.model;
+      applySelectedCharacterModel(selectedCharacterModel);
+    });
+  });
+
+  function showSetup() {
+    const p = getProfile();
+    userInput.value = p.userName || '';
+    charInput.value = p.characterName || '캐릭터';
+    selectedPersonality = p.personality || DEFAULT_PERSONALITY;
+    selectedCharacterModel = p.characterModel || 'short';
+    applySelectedCharacterModel(selectedCharacterModel);
+    selectChip($('#personalityOptions'), options.find((b) => b.dataset.personality === selectedPersonality));
+    welcome.classList.remove('active');
+    setup.classList.add('active');
+  }
+
+  $('#welcomeTouch').addEventListener('click', showSetup);
+  $('#setupBack').addEventListener('click', () => { setup.classList.remove('active'); welcome.classList.add('active'); });
+  options.forEach((b) => b.addEventListener('click', () => {
+    selectedPersonality = b.dataset.personality;
+    selectChip($('#personalityOptions'), b);
+  }));
+  $('#finishSetup').addEventListener('click', () => {
+    const p = {
+      ...getProfile(),
+      userName: userInput.value.trim().slice(0, 16),
+      characterName: (charInput.value.trim() || '캐릭터').slice(0, 12),
+      personality: selectedPersonality,
+      characterModel: selectedCharacterModel
+    };
+    saveProfile(p);
+    applyProfile(p);
+    setup.classList.remove('active');
+    document.body.classList.remove('onboarding');
+    go('home');
+  });
+
+  // 저장된 프로필이 있으면 미리 적용. "시작 화면 건너뛰기"가 켜져 있으면 바로 홈으로
+  const saved = getProfile();
+  if (saved.userName || saved.characterName) {
+    applyProfile(saved);
+    if (settings.skipWelcome) {
+      welcome.classList.remove('active');
+      document.body.classList.remove('onboarding');
+    }
+  }
+})();
+
+/* ==========================================================
+   시작
+   ========================================================== */
+$$('model-viewer').forEach(bindAnimation);
+buildAvatarPresets();
+$$('[data-avatar]').forEach((el) => renderAvatar(el, getProfile().avatar));
+$('#appVersion').textContent = APP_VERSION;
+loadThreads();
+applySettings();
+applyDefaultRelationship();
+updateCount();
+checkApi();
+
+</script>
+</body>
+</html>
